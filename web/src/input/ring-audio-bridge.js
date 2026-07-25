@@ -1,4 +1,5 @@
 const DEFAULT_BRIDGE_URL = 'http://127.0.0.1:8765';
+const FALLBACK_BRIDGE_URL = 'http://localhost:8765';
 let recordingSequence = 0;
 let eventPollStarted = false;
 
@@ -48,20 +49,40 @@ function startEventPolling(baseUrl) {
 }
 
 export async function initRingAudioBridge({
-  baseUrl = DEFAULT_BRIDGE_URL,
+  baseUrl,
   timeoutMs = 5000,
 } = {}) {
+  const candidates = baseUrl
+    ? [baseUrl]
+    : [DEFAULT_BRIDGE_URL, FALLBACK_BRIDGE_URL];
+  let lastStatus = null;
+
+  for (const candidate of candidates) {
+    const status = await probeBridge(candidate, timeoutMs);
+    lastStatus = status;
+    if (status.connected) return status;
+    // 服务已响应但戒指仍在连接时，不再对同一服务换主机名重复探测。
+    if (status.bridge) return status;
+  }
+  return lastStatus || {
+    connected: false,
+    reason: 'bridge_unreachable',
+    remotePage: location.protocol === 'https:',
+  };
+}
+
+async function probeBridge(baseUrl, timeoutMs) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
   try {
     const response = await fetch(`${baseUrl}/api/ring/status`, {
       signal: controller.signal,
     });
-    if (!response.ok) return { connected: false };
+    if (!response.ok) return { connected: false, reason: 'bridge_error', baseUrl };
     const status = await response.json();
     if (!status.connected) {
       delete window.interactiMuseRing;
-      return status;
+      return { ...status, baseUrl };
     }
     recordingSequence = Math.max(recordingSequence, status.recordingSequence || 0);
     startEventPolling(baseUrl);
@@ -85,10 +106,15 @@ export async function initRingAudioBridge({
     window.dispatchEvent(new CustomEvent('interactimuse:ring-ready', {
       detail: status,
     }));
-    return status;
+    return { ...status, baseUrl };
   } catch {
     delete window.interactiMuseRing;
-    return { connected: false };
+    return {
+      connected: false,
+      reason: 'bridge_unreachable',
+      remotePage: location.protocol === 'https:',
+      baseUrl,
+    };
   } finally {
     clearTimeout(timer);
   }
@@ -100,15 +126,18 @@ export function mountRingStatusIndicator(element, initialStatus) {
   const render = (status) => {
     const connected = Boolean(status?.connected);
     const connecting = Boolean(status?.connecting);
+    const unreachable = status?.reason === 'bridge_unreachable';
     element.dataset.state = connected ? 'connected' : connecting ? 'checking' : 'fallback';
     element.querySelector('.ring-status-label').textContent = connected
       ? '戒指已连接'
-      : connecting ? '发现戒指中' : '本机麦克风';
+      : connecting ? '发现戒指中' : unreachable ? '启动本机桥接' : '本机麦克风';
     const description = connected
       ? `智能戒指已连接${status.address ? ` · ${status.address}` : ''}`
       : connecting
         ? '正在自动发现智能戒指；点击可刷新状态'
-        : '戒指未连接，当前使用本机麦克风；点击重试';
+        : unreachable
+          ? '网页无法访问本机指环桥接。请先运行 start_ring_bridge.command，再点击重试；未连接时使用浏览器麦克风'
+          : '戒指未连接，当前使用本机麦克风；点击重试';
     element.setAttribute('aria-label', description);
     element.title = description;
   };

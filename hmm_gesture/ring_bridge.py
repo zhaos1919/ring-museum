@@ -8,6 +8,7 @@ import base64
 import io
 import sys
 import wave
+import re
 from pathlib import Path
 from typing import Any
 
@@ -221,13 +222,22 @@ def analyze_wav(wav_bytes: bytes) -> dict[str, float | int]:
 
 def cors_headers(request: web.Request) -> dict[str, str]:
     origin = request.headers.get("Origin", "")
-    allowed = origin if origin.startswith(("http://localhost:", "http://127.0.0.1:")) else ""
-    return {
+    is_local = origin.startswith(("http://localhost:", "http://127.0.0.1:"))
+    is_netlify = bool(re.fullmatch(
+        r"https://(?:[a-z0-9-]+--)?ring-museum\.netlify\.app",
+        origin,
+    ))
+    allowed = origin if is_local or is_netlify else ""
+    headers = {
         "Access-Control-Allow-Origin": allowed,
         "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
         "Access-Control-Allow-Headers": "Content-Type",
+        "Cache-Control": "no-store",
         "Vary": "Origin",
     }
+    if request.headers.get("Access-Control-Request-Private-Network") == "true":
+        headers["Access-Control-Allow-Private-Network"] = "true"
+    return headers
 
 
 async def options(request: web.Request) -> web.Response:

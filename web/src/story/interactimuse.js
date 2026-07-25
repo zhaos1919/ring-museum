@@ -10,6 +10,20 @@ const CHAPTERS = [
   { n: '04', title: '总结 · 我的发现', prompt: '把观察、动作和声音连接成你的文物意义图谱。' },
 ];
 
+const RHYTHM_INTERVAL_MS = 600;
+const RHYTHM_DEBOUNCE_MS = 220;
+const RHYTHM_PERFECT_WINDOW_MS = 180;
+// 摄像头识别、DOM 事件和真实动作都会带来延迟；±450ms 保留节奏感，
+// 同时避免部署环境下因设备性能差异频繁误判。
+const RHYTHM_GOOD_WINDOW_MS = 450;
+
+export function gradeRhythmInterval(intervalMs) {
+  const intervalError = Math.abs(intervalMs - RHYTHM_INTERVAL_MS);
+  return intervalError <= RHYTHM_PERFECT_WINDOW_MS
+    ? 'perfect'
+    : intervalError <= RHYTHM_GOOD_WINDOW_MS ? 'good' : 'miss';
+}
+
 export class InteractiMuseStory {
   constructor(doc, { stage, explore }) {
     this.doc = doc;
@@ -31,11 +45,16 @@ export class InteractiMuseStory {
     this.rhythmOpen = false;
     this.rhythmIndex = 0;
     this.rhythmStartedAt = 0;
+    this.rhythmLastBeatAt = 0;
+    this.rhythmMisses = 0;
+    this.rhythmNeedsRetry = false;
+    this.rhythmConfirmed = false;
     this.rhythmMarks = ['', '', '', ''];
     this._rhythmTimers = [];
     this._pourAnimation = null;
     this.voiceSeal = new VoiceSeal();
     this.voice = this._loadSavedVoice();
+    this.voiceCapturedThisRun = false;
     this.lastNdc = { x: 0, y: 0 };
     this._offs = [];
     this._grabDom();
@@ -115,7 +134,14 @@ export class InteractiMuseStory {
     this.rhythmOpen = false;
     this.rhythmIndex = 0;
     this.rhythmStartedAt = 0;
+    this.rhythmLastBeatAt = 0;
+    this.rhythmMisses = 0;
+    this.rhythmNeedsRetry = false;
+    this.rhythmConfirmed = false;
     this.rhythmMarks = ['', '', '', ''];
+    // 历史声音只用于留存，不得让新一轮探索提前满足完成条件。
+    this.voice = null;
+    this.voiceCapturedThisRun = false;
     this._clearRhythmTimers();
     this.explore.deactivate();
     this.doc.body.classList.add('muse-active');
@@ -308,6 +334,10 @@ export class InteractiMuseStory {
     this.rhythmOpen = false;
     this.rhythmIndex = 0;
     this.rhythmStartedAt = 0;
+    this.rhythmLastBeatAt = 0;
+    this.rhythmMisses = 0;
+    this.rhythmNeedsRetry = false;
+    this.rhythmConfirmed = false;
     this.rhythmMarks = ['', '', '', ''];
     this._message('先听四下祭礼编钟，再用食指向下叩击模仿。');
     this._renderChapterBody();
@@ -331,20 +361,30 @@ export class InteractiMuseStory {
   _onRhythmBeat(payload = {}) {
     if (!this.active || this.chapter !== 2 || !this.rhythmOpen || this.rhythmComplete) return;
     const now = payload.t || performance.now();
+    // 摄像头可能在一次下压动作中发出相邻事件，避免被误算成多拍。
+    if (this.rhythmLastBeatAt && now - this.rhythmLastBeatAt < RHYTHM_DEBOUNCE_MS) return;
+
     let grade = 'perfect';
     if (this.rhythmIndex === 0) {
       this.rhythmStartedAt = now;
     } else {
-      const delta = Math.abs(now - (this.rhythmStartedAt + this.rhythmIndex * 600));
-      grade = delta <= 170 ? 'perfect' : delta <= 340 ? 'good' : 'miss';
+      // 每一下只和前一下比较，避免早期误差在后续拍点中持续累积。
+      grade = gradeRhythmInterval(now - this.rhythmLastBeatAt);
     }
+    this.rhythmLastBeatAt = now;
+    if (grade === 'miss') this.rhythmMisses += 1;
     this.rhythmMarks[this.rhythmIndex] = grade;
     playChime(grade === 'perfect' ? 880 : grade === 'good' ? 659.25 : 220, 0.28);
     this.rhythmIndex += 1;
     if (this.rhythmIndex >= 4) {
       this.rhythmOpen = false;
-      this.rhythmComplete = true;
-      this._message('祭礼之音完成！现在让智能指环记住你想对凤鸟纹爵说的话。');
+      if (this.rhythmMisses > 0) {
+        this.rhythmNeedsRetry = true;
+        this._message('这次有拍点没有对齐。不会自动进入下一环节，请重新听一次再试。');
+      } else {
+        this.rhythmComplete = true;
+        this._message('四拍节奏完成！确认后再进入声音录制。');
+      }
     }
     this._renderChapterBody();
     this._updateProgress();
@@ -374,14 +414,17 @@ export class InteractiMuseStory {
 
   _applyVoice(voice, { automatic = false } = {}) {
     if (!voice) return;
+    // 指环后台录音只在当前确实进入录音步骤后接收，避免提前完成章节。
+    if (automatic && (!this.active || this.chapter !== 2 || !this.rhythmConfirmed)) return;
     this.voice = voice;
+    this.voiceCapturedThisRun = true;
     localStorage.setItem('interactimuse:jue-voice', JSON.stringify({
       pitch: voice.pitch,
       volume: voice.volume,
       rhythm: voice.rhythm,
       pitchNorm: voice.pitchNorm,
     }));
-    if (!this.active || this.chapter !== 2 || !this.rhythmComplete) return;
+    if (!this.active || this.chapter !== 2 || !this.rhythmConfirmed) return;
 
     const totem = this.voiceSeal.buildTotem(voice);
     const totemEl = this.doc.querySelector('#museTotem');
@@ -417,7 +460,7 @@ export class InteractiMuseStory {
       : this.chapter === 1
         ? this.structureStage === 'tripod' ? !this.tripodComplete : !this.pourComplete
         : this.chapter === 2
-          ? !this.rhythmComplete || !this.voice
+          ? !this.rhythmConfirmed || !this.voiceCapturedThisRun
           : false;
     if (this.chapter === 3) {
       this.el.next.onclick = () => this.stop();
@@ -476,21 +519,44 @@ export class InteractiMuseStory {
         this.el.body.innerHTML = `
           <div class="muse-mini-task">
             <b>祭礼之音</b>
-            <span>${this.rhythmDemoRunning ? '仔细听编钟的四拍节奏。' : this.rhythmOpen ? '跟随节奏叩击四次。' : '先听，再模仿古老的祭礼节奏。'}</span>
+            <span>${this.rhythmDemoRunning
+              ? '仔细听编钟的四拍节奏。'
+              : this.rhythmOpen
+                ? `保持均匀：每两次叩击间隔约 ${RHYTHM_INTERVAL_MS / 1000} 秒。`
+                : this.rhythmNeedsRetry ? '有拍点未对齐，请重新听示范再试。' : '先听，再模仿古老的祭礼节奏。'}</span>
             <div class="muse-beats" aria-label="四拍节奏">
               ${this.rhythmMarks.map((mark, i) => `<i class="${mark}">${i + 1}</i>`).join('')}
             </div>
             ${this.rhythmOpen
               ? '<button type="button" class="muse-task-action" id="museBeat">叩击</button><small>食指向下叩击 · 点击按钮 · 空格键</small>'
-              : `<button type="button" class="muse-task-action" id="museRhythmStart" ${this.rhythmDemoRunning ? 'disabled' : ''}>${this.rhythmDemoRunning ? '正在示范…' : '先听四拍节奏'}</button>`}
+              : `<button type="button" class="muse-task-action" id="museRhythmStart" ${this.rhythmDemoRunning ? 'disabled' : ''}>${this.rhythmDemoRunning ? '正在示范…' : this.rhythmNeedsRetry ? '重新听并再试' : '先听四拍节奏'}</button>`}
           </div>`;
         this.doc.querySelector('#museRhythmStart')?.addEventListener('click', () => this._startRhythmDemo());
         this.doc.querySelector('#museBeat')?.addEventListener('click', () => this._onRhythmBeat({ t: performance.now() }));
         return;
       }
+      if (!this.rhythmConfirmed) {
+        this.el.body.innerHTML = `
+          <div class="muse-mini-task muse-rhythm-success">
+            <b>✓ 四拍节奏已对齐</b>
+            <span>节奏环节已经完成。页面不会自动跳转，由你决定何时开始录音。</span>
+            <div class="muse-beats" aria-label="四拍节奏已完成">
+              ${this.rhythmMarks.map((mark, i) => `<i class="${mark}">${i + 1}</i>`).join('')}
+            </div>
+            <button type="button" class="muse-task-action" id="museConfirmRhythm">进入声音录制</button>
+          </div>`;
+        this.doc.querySelector('#museConfirmRhythm')?.addEventListener('click', () => {
+          this.rhythmConfirmed = true;
+          this._message('现在再开始录音；完成录音后，才能点击“下一章”。');
+          this._render();
+        });
+        return;
+      }
       const source = this.voiceSeal.ringConnected
         ? '智能指环已连接 · 可直接长按戒指录音'
-        : '指环未连接 · 浏览器麦克风兜底';
+        : location.protocol === 'https:'
+          ? '本机指环桥接未连接 · 请先启动桥接，或使用浏览器麦克风'
+          : '指环未连接 · 浏览器麦克风兜底';
       this.el.body.innerHTML = `
         <div class="muse-source">${source}</div>
         <p class="muse-question">“如果凤鸟纹爵能听见，你想对它说什么？”</p>
@@ -535,7 +601,9 @@ export class InteractiMuseStory {
     const local = this.chapter === 0 ? this.rotation
       : this.chapter === 1
         ? (this.tripodComplete ? 0.22 : 0) + Math.max(this.found.size / 3, this.pourComplete ? 0.78 : this.pour * 0.78)
-        : this.chapter === 2 ? (this.rhythmComplete ? 0.45 : this.rhythmIndex * 0.1) + (this.voice ? 0.55 : 0) : 1;
+        : this.chapter === 2
+          ? (this.rhythmComplete ? 0.45 : this.rhythmIndex * 0.1) + (this.voiceCapturedThisRun ? 0.55 : 0)
+          : 1;
     this.el.progress.style.width = `${((this.chapter + local) / 4) * 100}%`;
   }
 }

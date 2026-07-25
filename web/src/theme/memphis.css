@@ -522,6 +522,7 @@ body {
 .muse-beats i.perfect { background: var(--teal); color: #fff; transform: scale(1.1); }
 .muse-beats i.good { background: #e7b447; }
 .muse-beats i.miss { background: var(--red); color: #fff; }
+.muse-rhythm-success { border-color: var(--teal); box-shadow: 4px 4px 0 var(--teal); }
 .muse-parts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; }
 .muse-parts button {
   padding: 10px; border: 2px dashed #bda98d; border-radius: 10px;
