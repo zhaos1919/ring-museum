@@ -1,0 +1,288 @@
+{
+  "artifactId": "western_zhou_pendant_crown_phoenix_jue",
+  "title": "西周垂冠凤鸟纹爵",
+  "rootNode": "JUE_ROOT",
+  "models": {
+    "complete": "export/jue_complete.glb",
+    "interactive": "export/jue_interactive.glb",
+    "web": "export/jue_interactive_web.glb"
+  },
+  "parts": [
+    {
+      "id": "part_body",
+      "label_zh": "主体与圜底",
+      "child_label": "爵身",
+      "renderNode": "part_body",
+      "highlightNode": "highlight_body",
+      "hitNode": null,
+      "hotspotNode": null,
+      "viewNode": "view_front",
+      "description": "筒状深腹承载主要礼制纹饰。",
+      "supportsStandaloneExport": false,
+      "separation": "true_independent_object"
+    },
+    {
+      "id": "part_spout",
+      "label_zh": "槽形流",
+      "child_label": "倒酒口",
+      "renderNode": "part_spout",
+      "highlightNode": "highlight_spout",
+      "hitNode": "hit_spout",
+      "hotspotNode": "hotspot_spout",
+      "viewNode": "view_spout",
+      "description": "前伸的槽形流用于倾注酒液。",
+      "supportsStandaloneExport": true,
+      "separation": "true_independent_object"
+    },
+    {
+      "id": "part_tail",
+      "label_zh": "尖尾",
+      "child_label": "翘尾",
+      "renderNode": "part_tail",
+      "highlightNode": "highlight_tail",
+      "hitNode": "hit_tail",
+      "hotspotNode": "hotspot_tail",
+      "viewNode": "view_tail",
+      "description": "后部尖尾上扬，与流形成平衡轮廓。",
+      "supportsStandaloneExport": true,
+      "separation": "true_independent_object"
+    },
+    {
+      "id": "part_post_left",
+      "label_zh": "左柱",
+      "child_label": "左边小柱",
+      "renderNode": "part_post_left",
+      "highlightNode": "highlight_posts",
+      "hitNode": "hit_post_left",
+      "hotspotNode": "hotspot_posts",
+      "viewNode": "view_posts",
+      "description": "口沿立柱及伞状柱帽是爵的重要识别特征。",
+      "supportsStandaloneExport": true,
+      "separation": "true_independent_object"
+    },
+    {
+      "id": "part_post_right",
+      "label_zh": "右柱",
+      "child_label": "右边小柱",
+      "renderNode": "part_post_right",
+      "highlightNode": "highlight_posts",
+      "hitNode": "hit_post_right",
+      "hotspotNode": "hotspot_posts",
+      "viewNode": "view_posts",
+      "description": "口沿立柱及伞状柱帽是爵的重要识别特征。",
+      "supportsStandaloneExport": true,
+      "separation": "true_independent_object"
+    },
+    {
+      "id": "part_handle",
+      "label_zh": "兽首半环形鋬",
+      "child_label": "侧面把手",
+      "renderNode": "part_handle",
+      "highlightNode": "highlight_handle",
+      "hitNode": "hit_handle",
+      "hotspotNode": "hotspot_handle",
+      "viewNode": "view_handle",
+      "description": "单侧鋬便于执持，根部表现兽首结构。",
+      "supportsStandaloneExport": true,
+      "separation": "true_independent_object"
+    },
+    {
+      "id": "part_leg_front",
+      "label_zh": "前足",
+      "child_label": "前腿",
+      "renderNode": "part_leg_front",
+      "highlightNode": "highlight_legs",
+      "hitNode": "hit_leg_front",
+      "hotspotNode": "hotspot_legs",
+      "viewNode": "view_front",
+      "description": "居中的三棱刀状前足支撑器身。",
+      "supportsStandaloneExport": true,
+      "separation": "true_independent_object"
+    },
+    {
+      "id": "part_leg_left",
+      "label_zh": "左后足",
+      "child_label": "左后腿",
+      "renderNode": "part_leg_left",
+      "highlightNode": "highlight_legs",
+      "hitNode": "hit_leg_left",
+      "hotspotNode": "hotspot_legs",
+      "viewNode": "view_bottom",
+      "description": "外撇的左后足形成稳定三点支撑。",
+      "supportsStandaloneExport": true,
+      "separation": "true_independent_object"
+    },
+    {
+      "id": "part_leg_right",
+      "label_zh": "右后足",
+      "child_label": "右后腿",
+      "renderNode": "part_leg_right",
+      "highlightNode": "highlight_legs",
+      "hitNode": "hit_leg_right",
+      "hotspotNode": "hotspot_legs",
+      "viewNode": "view_bottom",
+      "description": "外撇的右后足形成稳定三点支撑。",
+      "supportsStandaloneExport": true,
+      "separation": "true_independent_object"
+    }
+  ],
+  "patterns": [
+    {
+      "id": "bird_pattern",
+      "label_zh": "垂冠凤鸟纹",
+      "child_label": "长冠凤鸟",
+      "hitNode": "hit_bird_pattern",
+      "hotspotNode": "hotspot_bird_pattern",
+      "viewNode": "view_bird_pattern",
+      "mask": "masks/bird_pattern_mask.png",
+      "separation": "surface_highlight_region"
+    },
+    {
+      "id": "inscription",
+      "label_zh": "鋬内腹壁铭文",
+      "child_label": "古代铭文",
+      "hitNode": "hit_inscription",
+      "hotspotNode": "hotspot_inscription",
+      "viewNode": "view_inscription",
+      "mask": "masks/inscription_mask.png",
+      "separation": "surface_highlight_region"
+    },
+    {
+      "id": "cloud_pattern",
+      "label_zh": "云雷纹",
+      "child_label": "小卷云纹",
+      "hotspotNode": "hotspot_cloud_pattern",
+      "mask": "masks/ornament_mask.png",
+      "separation": "mask_only"
+    },
+    {
+      "id": "banana_leaf_pattern",
+      "label_zh": "蕉叶纹",
+      "child_label": "叶片形花纹",
+      "hotspotNode": "hotspot_banana_leaf_pattern",
+      "mask": "masks/ornament_mask.png",
+      "separation": "mask_only"
+    }
+  ],
+  "partExports": {
+    "spout": {
+      "path": "export/parts/spout.glb",
+      "bboxMin": [
+        -3.58,
+        -0.89961,
+        4.69424
+      ],
+      "bboxMax": [
+        -1.05,
+        0.89961,
+        6.03969
+      ],
+      "dimensions": [
+        2.53,
+        1.79922,
+        1.34545
+      ],
+      "origin": [
+        -2.315,
+        0.0,
+        5.36696
+      ]
+    },
+    "tail": {
+      "path": "export/parts/tail.glb",
+      "bboxMin": [
+        1.05,
+        -0.79893,
+        4.72167
+      ],
+      "bboxMax": [
+        2.68,
+        0.79893,
+        6.4207
+      ],
+      "dimensions": [
+        1.63,
+        1.59786,
+        1.69903
+      ],
+      "origin": [
+        1.865,
+        -0.0,
+        5.57118
+      ]
+    },
+    "posts": {
+      "path": "export/parts/posts.glb",
+      "bboxMin": [
+        -1.12865,
+        -0.40865,
+        5.01
+      ],
+      "bboxMax": [
+        1.12865,
+        0.40865,
+        6.8
+      ],
+      "dimensions": [
+        2.25729,
+        0.81729,
+        1.79
+      ],
+      "origin": [
+        0.0,
+        0.0,
+        5.905
+      ]
+    },
+    "handle": {
+      "path": "export/parts/handle.glb",
+      "bboxMin": [
+        0.31828,
+        0.62,
+        2.61617
+      ],
+      "bboxMax": [
+        1.62441,
+        1.51496,
+        5.00684
+      ],
+      "dimensions": [
+        1.30613,
+        0.89496,
+        2.39067
+      ],
+      "origin": [
+        0.97134,
+        1.06748,
+        3.81151
+      ]
+    },
+    "legs": {
+      "path": "export/parts/legs.glb",
+      "bboxMin": [
+        -1.32325,
+        -0.86923,
+        -1.16
+      ],
+      "bboxMax": [
+        1.35287,
+        0.93994,
+        1.72
+      ],
+      "dimensions": [
+        2.67611,
+        1.80917,
+        2.88
+      ],
+      "origin": [
+        0.01481,
+        0.03536,
+        0.28
+      ]
+    }
+  },
+  "notes": {
+    "visualContinuity": "Render geometry remains intact; semantic grouping does not cut or boolean the confirmed model.",
+    "masks": "Pattern masks are approximate authoring guides, not UV-accurate archaeological tracings."
+  }
+}

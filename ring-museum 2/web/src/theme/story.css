@@ -1,0 +1,260 @@
+/* 《逆锈者》故事模式样式：独立于 memphis.css，game.html 同时引入两者。 */
+.story-stage {
+  position: relative; min-height: 100vh;
+  display: grid; place-items: center;
+  background: #12100f;
+  overflow: hidden;
+}
+
+/* 爵展示区 */
+#storyFigure { width: min(46vh, 360px); filter: drop-shadow(0 18px 24px rgba(0,0,0,.5)); }
+#storyFigure .jue-svg { width: 100%; height: auto; }
+/* 未复原分区：灰暗锈蚀（去饱和 + 压暗）；复原后恢复青铜撞色 */
+.jue-svg [data-part] { filter: grayscale(1) brightness(.5); transition: filter .5s ease; }
+.jue-svg [data-part].restored { filter: none; }
+/* 本体（含腹）参与逆锈：默认灰暗，「祭礼之音」复原后恢复撞色 */
+
+/* 爵整体「呼吸」（祭礼之音每拍轻缩放） */
+.jue-svg .jue-root { transform-box: fill-box; transform-origin: center; }
+.jue-svg .jue-root.breath { animation: jueBreath .42s ease-in-out; }
+@keyframes jueBreath {
+  0%, 100% { transform: scale(1); }
+  40%      { transform: scale(1.06); }
+}
+
+/* 指尖引线（三足归位）：默认隐藏，.draw 逐条画入并淡出 */
+.jue-svg .guide-line {
+  stroke-dasharray: 200; stroke-dashoffset: 200; opacity: 0;
+}
+.jue-svg .guide-line.draw { animation: guideDraw .62s ease-out forwards; }
+@keyframes guideDraw {
+  0%   { stroke-dashoffset: 200; opacity: 0; }
+  30%  { opacity: 1; }
+  70%  { stroke-dashoffset: 0; opacity: 1; }
+  100% { stroke-dashoffset: 0; opacity: 0; }
+}
+
+/* 足实体化：从剪影 back.out 弹入（近似 GSAP back.out） */
+.jue-svg [data-part].locking {
+  transform-box: fill-box; transform-origin: center bottom;
+  animation: footLock .5s cubic-bezier(.34, 1.56, .64, 1);
+}
+@keyframes footLock {
+  0%   { transform: translateY(-10px) scale(.6); }
+  100% { transform: translateY(0) scale(1); }
+}
+
+/* HUD 覆盖层 */
+.story-hud { position: fixed; inset: 0; pointer-events: none; z-index: 40; }
+.hud-phoenix {
+  position: absolute; top: 8%; left: 50%; transform: translateX(-50%);
+  font-size: 64px; transition: opacity .5s ease, filter .5s ease;
+}
+/* 蟠螭随节奏轻舞：一次左右摆+轻跳 */
+.hud-phoenix.dance { animation: phoenixDance .42s ease-in-out; }
+@keyframes phoenixDance {
+  0%   { transform: translateX(-50%) rotate(0) translateY(0); }
+  30%  { transform: translateX(-50%) rotate(-12deg) translateY(-8px); }
+  60%  { transform: translateX(-50%) rotate(10deg) translateY(-4px); }
+  100% { transform: translateX(-50%) rotate(0) translateY(0); }
+}
+.hud-bubble {
+  position: absolute; top: 20%; left: 50%; transform: translateX(-50%);
+  max-width: min(80vw, 560px); padding: 14px 20px;
+  background: #fff; color: #1a1a1a; border: 3px solid #1a1a1a;
+  border-radius: 14px; font-size: 20px; font-weight: 700; line-height: 1.5;
+  box-shadow: 6px 6px 0 #e7402e;
+}
+/* 文物小知识：卷轴皮肤（暖底 + 青边），与常规对话区分 */
+.hud-bubble.knowledge {
+  background: #fbf3df; border-color: #17a29b; color: #1a1a1a;
+  box-shadow: 6px 6px 0 #17a29b; font-weight: 600;
+}
+/* 声波涟漪（祭礼之音每拍，从爵中心扩散） */
+.hud-ripple { position: absolute; left: 50%; top: 52%; width: 0; height: 0; }
+.ripple-wave {
+  position: absolute; left: 0; top: 0; transform: translate(-50%, -50%);
+  width: 40px; height: 40px; border-radius: 50%;
+  border: 3px solid #17a29b; opacity: .8;
+  animation: rippleOut .68s ease-out forwards;
+}
+@keyframes rippleOut {
+  0%   { width: 30px; height: 30px; opacity: .8; }
+  100% { width: 260px; height: 260px; opacity: 0; }
+}
+/* 满版撞色庆祝：复原成功即时短闪 */
+.hud-celebrate {
+  position: absolute; inset: 0; opacity: 0; z-index: 45;
+  mix-blend-mode: screen; pointer-events: none;
+}
+.hud-celebrate.show { animation: celebrateFlash .6s ease-out; }
+@keyframes celebrateFlash {
+  0%   { opacity: 0; }
+  25%  { opacity: .55; }
+  100% { opacity: 0; }
+}
+.hud-meters {
+  position: absolute; bottom: 6%; left: 50%; transform: translateX(-50%);
+  display: flex; flex-direction: column; align-items: center; gap: 10px;
+}
+
+/* 挥手过场提示：进入下一关前，蟠螭示意孩子挥手 */
+.hud-wave-hint {
+  position: absolute; top: 42%; left: 50%;
+  font-size: 92px; opacity: 0;
+  transform: translate(-50%, -50%) scale(.5); transform-origin: 70% 90%;
+  transition: opacity .3s ease, transform .3s ease;
+}
+.hud-wave-hint.show {
+  opacity: 1;
+  animation: hudWave 0.9s ease-in-out infinite;
+}
+@keyframes hudWave {
+  0%, 100% { transform: translate(-50%, -50%) scale(1) rotate(-20deg); }
+  50%      { transform: translate(-50%, -50%) scale(1) rotate(20deg); }
+}
+.hud-progress { width: min(60vw, 420px); height: 16px; background: #2a2622; border: 2px solid #1a1a1a; border-radius: 999px; overflow: hidden; }
+.hud-progress span { display: block; height: 100%; width: 0%; background: linear-gradient(90deg, #f5a623, #17a29b); transition: width .5s ease; }
+.hud-feathers { font-size: 24px; letter-spacing: 2px; }
+
+/* 节奏点阵（祭礼之音） */
+.hud-beats { display: flex; gap: 12px; }
+.beat-dot {
+  width: 18px; height: 18px; border-radius: 50%;
+  background: #2a2622; border: 2px solid #1a1a1a;
+  transition: transform .12s ease, background .12s ease;
+}
+.beat-dot.demo    { background: #17a29b; transform: scale(1.35); }
+.beat-dot.perfect { background: #f5a623; transform: scale(1.4); }
+.beat-dot.good    { background: #17a29b; transform: scale(1.2); }
+.beat-dot.miss    { background: #e7402e; }
+
+/* 文物档案：真实考古数据静态陈列（左下角卡片，仅信息展示不拦截交互） */
+.relic-archive {
+  position: fixed; bottom: 14px; left: 14px; z-index: 42;
+  max-width: min(60vw, 240px); padding: 9px 13px 11px;
+  background: #fbf3df; color: #1a1a1a;
+  border: 3px solid #1a1a1a; border-radius: 12px;
+  box-shadow: 5px 5px 0 #f5a623;
+  font-size: 12.5px; line-height: 1.4; pointer-events: none;
+}
+.relic-archive-title { margin: 0 0 6px; font-size: 15px; font-weight: 800; color: #17a29b; }
+.relic-archive-list { margin: 0; display: grid; gap: 3px; }
+.relic-archive-list > div { display: flex; gap: 6px; }
+.relic-archive-list dt { flex: 0 0 2.6em; font-weight: 800; color: #e7402e; }
+.relic-archive-list dd { margin: 0; }
+
+/* 通关总结：全屏遮罩 + 撞色卡片（可交互，pointer-events 在自身重新开启） */
+.story-summary {
+  position: absolute; inset: 0; z-index: 50;
+  display: grid; place-items: center; padding: 4vh 4vw;
+  background: rgba(18, 16, 15, .74); backdrop-filter: blur(2px);
+  pointer-events: auto; opacity: 0; transition: opacity .5s ease;
+}
+.story-summary.show { opacity: 1; }
+.summary-card {
+  width: min(92vw, 520px); max-height: 92vh; overflow-y: auto;
+  padding: 20px 26px 24px; text-align: center;
+  background: #fbf3df; color: #1a1a1a;
+  border: 4px solid #1a1a1a; border-radius: 20px;
+  box-shadow: 10px 10px 0 #e7402e;
+  transform: translateY(14px) scale(.96);
+  transition: transform .5s cubic-bezier(.34, 1.56, .64, 1);
+}
+.story-summary.show .summary-card { transform: translateY(0) scale(1); }
+.summary-crown { font-size: 54px; line-height: 1; }
+.summary-title { margin: 4px 0; font-size: 27px; font-weight: 900; color: #e7402e; }
+.summary-lead { margin: 0 0 14px; font-size: 16px; font-weight: 700; line-height: 1.5; }
+.summary-steps { list-style: none; margin: 0 0 14px; padding: 0; display: grid; gap: 8px; text-align: left; }
+.summary-steps li {
+  display: flex; align-items: center; gap: 10px;
+  padding: 8px 12px; background: #fff;
+  border: 2px solid #1a1a1a; border-radius: 12px; box-shadow: 3px 3px 0 #17a29b;
+}
+.summary-step-no {
+  flex: 0 0 26px; height: 26px; display: grid; place-items: center;
+  background: #f5a623; color: #1a1a1a; font-weight: 900;
+  border: 2px solid #1a1a1a; border-radius: 50%;
+}
+.summary-step-body { display: flex; flex-direction: column; gap: 1px; }
+.summary-step-body b { font-size: 15px; color: #17a29b; }
+.summary-step-body span { font-size: 13.5px; line-height: 1.4; }
+.summary-reward {
+  margin: 0 0 12px; padding: 8px 12px; font-size: 15px; font-weight: 800;
+  background: #f5a623; border: 2px solid #1a1a1a; border-radius: 12px;
+}
+.summary-scales { letter-spacing: 2px; margin-right: 6px; }
+.summary-outro { margin: 0 0 18px; font-size: 14px; line-height: 1.5; color: #4a463f; }
+.summary-actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+.summary-btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 10px 18px; font-size: 16px; font-weight: 800; cursor: pointer;
+  color: #1a1a1a; text-decoration: none; font-family: inherit;
+  background: #fff; border: 3px solid #1a1a1a; border-radius: 12px;
+  box-shadow: 4px 4px 0 #1a1a1a;
+}
+.summary-btn.primary { background: #17a29b; color: #fff; }
+.summary-btn:active { transform: translate(2px, 2px); box-shadow: 2px 2px 0 #1a1a1a; }
+
+/* 顶部入口链接（index.html 用） */
+.game-entry {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 6px 14px; margin-left: 12px;
+  background: #e7402e; color: #fff; text-decoration: none;
+  font-weight: 800; border: 2px solid #1a1a1a; border-radius: 10px;
+  box-shadow: 3px 3px 0 #1a1a1a;
+}
+
+/* 余音留声 · 录音面板（底部居中，撞色硬边） */
+.hud-recorder {
+  position: absolute; left: 50%; bottom: 6%; z-index: 46;
+  transform: translate(-50%, 16px); opacity: 0;
+  width: min(88vw, 380px); padding: 14px 18px 16px; text-align: center;
+  background: #fbf3df; color: #1a1a1a;
+  border: 3px solid #1a1a1a; border-radius: 16px; box-shadow: 6px 6px 0 #17a29b;
+  pointer-events: auto; transition: transform .3s cubic-bezier(.34,1.56,.64,1), opacity .3s ease;
+}
+.hud-recorder.show { transform: translate(-50%, 0); opacity: 1; }
+.rec-prompt { margin: 0 0 12px; font-size: 15px; font-weight: 700; line-height: 1.5; }
+.rec-btn {
+  padding: 11px 22px; font-size: 17px; font-weight: 800; cursor: pointer;
+  color: #fff; background: #e7402e; font-family: inherit;
+  border: 3px solid #1a1a1a; border-radius: 12px; box-shadow: 4px 4px 0 #1a1a1a;
+}
+.rec-btn:active { transform: translate(2px, 2px); box-shadow: 2px 2px 0 #1a1a1a; }
+.rec-btn.busy { background: #c9331f; cursor: default; animation: rec-pulse 1s ease-in-out infinite; }
+.rec-btn:disabled { cursor: default; }
+@keyframes rec-pulse { 0%,100% { box-shadow: 4px 4px 0 #1a1a1a; } 50% { box-shadow: 4px 4px 0 #f5a623; } }
+.rec-meter {
+  margin: 12px auto 0; width: 82%; height: 10px; overflow: hidden;
+  background: #fff; border: 2px solid #1a1a1a; border-radius: 6px;
+}
+.rec-meter-fill { display: block; width: 0; height: 100%; background: #17a29b; transition: width .08s linear; }
+
+/* 余音留声 · 爵旁永久声纹签名 */
+.relic-seal {
+  position: fixed; bottom: 34px; right: 16px; z-index: 43;
+  display: flex; flex-direction: column; align-items: center; gap: 4px;
+  pointer-events: none;
+}
+.relic-seal-totem {
+  width: 76px; height: 76px;
+  filter: drop-shadow(4px 4px 0 rgba(26,26,26,.3));
+}
+.relic-seal-totem svg { width: 100%; height: 100%; display: block; }
+.relic-seal-cap { font-size: 11.5px; font-weight: 800; color: #1a1a1a; }
+.relic-seal.pop { animation: seal-pop .6s cubic-bezier(.34,1.56,.64,1); }
+@keyframes seal-pop {
+  0% { transform: scale(0) rotate(-24deg); opacity: 0; }
+  60% { transform: scale(1.15) rotate(6deg); }
+  100% { transform: scale(1) rotate(0); opacity: 1; }
+}
+
+/* 通关总结中内嵌的声纹签名 */
+.summary-seal {
+  margin: 0 0 14px; display: flex; flex-direction: column; align-items: center; gap: 6px;
+}
+.summary-seal-totem { width: 92px; height: 92px; }
+.summary-seal-totem svg { width: 100%; height: 100%; display: block; }
+.summary-seal-cap { font-size: 13px; font-weight: 800; color: #17a29b; }
+

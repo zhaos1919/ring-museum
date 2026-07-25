@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>逆锈者：凤鸟纹爵</title>
+  <link rel="stylesheet" href="/src/theme/memphis.css" />
+  <link rel="stylesheet" href="/src/theme/story.css" />
+</head>
+<body>
+  <main class="story-stage" id="storyStage">
+    <div id="storyFigure"></div>
+    <div id="storyHud"></div>
+
+    <!-- 余音留声：个人声纹图腾签名（永久贴在文物旁，localStorage 留存） -->
+    <div class="relic-seal" id="relicSeal" hidden>
+      <div class="relic-seal-totem" id="relicSealTotem"></div>
+      <span class="relic-seal-cap">你的声纹签名</span>
+    </div>
+
+    <!-- 文物档案：真实考古数据静态陈列（左下角卡片） -->
+    <aside class="relic-archive" id="relicArchive">
+      <h2 class="relic-archive-title">📜 文物档案</h2>
+      <dl class="relic-archive-list">
+        <div><dt>名称</dt><dd>西周垂冠凤鸟纹爵</dd></div>
+        <div><dt>时代</dt><dd>西周早中期</dd></div>
+        <div><dt>出土</dt><dd>2007 年·山西绛县横水西周墓地 M2531</dd></div>
+        <div><dt>收藏</dt><dd>山西省考古研究所</dd></div>
+        <div><dt>规格</dt><dd>通高 22.3cm · 重 1035g</dd></div>
+      </dl>
+    </aside>
+
+    <!-- 手势识别 HUD（摄像头画中画，复用现有 camera-source） -->
+    <div class="gesture-hud" id="gestureHud">
+      <div class="gesture-badge" id="gestureBadge">无手</div>
+      <div class="gesture-cam">
+        <video id="camVideo" playsinline muted></video>
+        <canvas id="camCanvas"></canvas>
+      </div>
+    </div>
+    <div class="mode-hint" id="modeHint" style="position:fixed;bottom:8px;right:12px">手势 · 摄像头</div>
+  </main>
+
+  <!-- 「挥袖过场」春风拂过转场（复用展厅绸缎幕布，默认隐藏） -->
+  <div class="curtain" id="gameCurtain" aria-hidden="true">
+    <span class="curtain-strip" style="--i:0"></span>
+    <span class="curtain-strip" style="--i:1"></span>
+    <span class="curtain-strip" style="--i:2"></span>
+    <span class="curtain-strip" style="--i:3"></span>
+    <span class="curtain-strip" style="--i:4"></span>
+    <span class="curtain-strip" style="--i:5"></span>
+    <div class="curtain-title" id="gameCurtainTitle"></div>
+  </div>
+
+  <script type="module" src="/game.js"></script>
+</body>
+</html>

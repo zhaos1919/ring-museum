@@ -1,0 +1,130 @@
+{
+  "meta": {
+    "title": "观·藏",
+    "subtitle": "古代音律与青铜工坊 · 儿童文物互动",
+    "note": "首版 5 件占位文物。高清图 / 故宫 3D 模型待策展替换 image、model 字段；figure 为 M1 占位矢量图形 key。",
+    "scenes": [
+      { "id": "music-hall", "name": "古代音乐厅", "desc": "聆听宫商角徵羽，接住掉落的音律光球，敲响千年编钟。" },
+      { "id": "bronze-workshop", "name": "青铜器铸造坊", "desc": "召唤散落的文物部件，用手势将它们拼装修复。" }
+    ]
+  },
+  "artifacts": [
+    {
+      "id": "zenghouyi-bells",
+      "name": "曾侯乙编钟",
+      "dynasty": "战国早期",
+      "category": "青铜乐器",
+      "scene": "music-hall",
+      "accent": "#f5a623",
+      "figure": "bells",
+      "image": null,
+      "model": null,
+      "desc": "1978 年出土于湖北随州，全套 65 件，一钟双音，是先秦礼乐文明的巅峰之作。",
+      "tags": ["一钟双音", "礼乐重器", "国家宝藏"],
+      "play": {
+        "type": "chime",
+        "prompt": "听 AI 报出音名，做出对应手势接住光球并敲钟",
+        "scales": [
+          { "note": "宫", "pinyin": "gōng", "gesture": "握拳", "gestureId": "fist" },
+          { "note": "商", "pinyin": "shāng", "gesture": "食指", "gestureId": "one_finger" },
+          { "note": "角", "pinyin": "jué", "gesture": "剪刀手", "gestureId": "two_fingers" },
+          { "note": "徵", "pinyin": "zhǐ", "gesture": "三指", "gestureId": "three_fingers" },
+          { "note": "羽", "pinyin": "yǔ", "gesture": "张开五指", "gestureId": "open_palm" }
+        ]
+      }
+    },
+    {
+      "id": "tang-sancai-horse",
+      "name": "唐三彩马",
+      "dynasty": "唐代",
+      "category": "陶器",
+      "scene": "music-hall",
+      "accent": "#17a29b",
+      "figure": "horse",
+      "image": null,
+      "model": null,
+      "desc": "以黄、绿、白三色釉彩装饰的骏马陶俑，膘肥体壮，是盛唐气象的生动写照。",
+      "tags": ["三彩釉", "盛唐气象", "陶塑"],
+      "play": {
+        "type": "summon",
+        "prompt": "听指令召唤指定部件，3 秒内比出「抓取」手势完成拼装",
+        "parts": [
+          { "id": "head", "name": "马首", "gesture": "抓取", "gestureId": "grab" },
+          { "id": "mane", "name": "马鬃", "gesture": "抓取", "gestureId": "grab" },
+          { "id": "body", "name": "马身", "gesture": "抓取", "gestureId": "grab" },
+          { "id": "legs", "name": "马腿", "gesture": "抓取", "gestureId": "grab" },
+          { "id": "saddle", "name": "鞍鞯", "gesture": "抓取", "gestureId": "grab" }
+        ]
+      }
+    },
+    {
+      "id": "houmuwu-ding",
+      "name": "后母戊鼎",
+      "dynasty": "商代晚期",
+      "category": "青铜礼器",
+      "scene": "bronze-workshop",
+      "accent": "#e7402e",
+      "figure": "ding",
+      "image": null,
+      "model": null,
+      "desc": "世界上最大最重的青铜礼器，重达 832.84 公斤，为商王祭祀母亲「戊」所铸。",
+      "tags": ["青铜之王", "祭祀礼器", "832 公斤"],
+      "play": {
+        "type": "summon",
+        "prompt": "听指令召唤指定部件，3 秒内比出「抓取」手势完成拼装",
+        "parts": [
+          { "id": "ears", "name": "鼎耳", "gesture": "抓取", "gestureId": "grab" },
+          { "id": "body", "name": "鼎身", "gesture": "抓取", "gestureId": "grab" },
+          { "id": "pattern", "name": "饕餮纹", "gesture": "抓取", "gestureId": "grab" },
+          { "id": "legs", "name": "鼎足", "gesture": "抓取", "gestureId": "grab" }
+        ]
+      }
+    },
+    {
+      "id": "four-ram-zun",
+      "name": "四羊方尊",
+      "dynasty": "商代晚期",
+      "category": "青铜礼器",
+      "scene": "bronze-workshop",
+      "accent": "#f5a623",
+      "figure": "zun",
+      "image": null,
+      "model": null,
+      "desc": "四角各铸一只卷角羊，将平面纹饰与立体雕塑完美结合，被誉为青铜铸造的极致。",
+      "tags": ["四羊造型", "分铸法", "商代瑰宝"],
+      "play": {
+        "type": "summon",
+        "prompt": "听指令召唤指定部件，3 秒内比出「抓取」手势完成拼装",
+        "parts": [
+          { "id": "mouth", "name": "尊口", "gesture": "抓取", "gestureId": "grab" },
+          { "id": "rams", "name": "羊首", "gesture": "抓取", "gestureId": "grab" },
+          { "id": "body", "name": "尊身", "gesture": "抓取", "gestureId": "grab" },
+          { "id": "foot", "name": "圈足", "gesture": "抓取", "gestureId": "grab" }
+        ]
+      }
+    },
+    {
+      "id": "lianhe-hu",
+      "name": "莲鹤方壶",
+      "dynasty": "春秋中期",
+      "category": "青铜盛酒器",
+      "scene": "bronze-workshop",
+      "accent": "#17a29b",
+      "figure": "hu",
+      "image": null,
+      "model": null,
+      "desc": "壶顶立一展翅仙鹤，双层莲瓣环绕，灵动清新，被郭沫若称为「时代精神之象征」。",
+      "tags": ["立鹤展翅", "双层莲瓣", "春秋新风"],
+      "play": {
+        "type": "summon",
+        "prompt": "听指令召唤指定部件，3 秒内比出「抓取」手势完成拼装",
+        "parts": [
+          { "id": "crane", "name": "立鹤", "gesture": "抓取", "gestureId": "grab" },
+          { "id": "lotus", "name": "莲瓣", "gesture": "抓取", "gestureId": "grab" },
+          { "id": "body", "name": "壶身", "gesture": "抓取", "gestureId": "grab" },
+          { "id": "base", "name": "圈足", "gesture": "抓取", "gestureId": "grab" }
+        ]
+      }
+    }
+  ]
+}

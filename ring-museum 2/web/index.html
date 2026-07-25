@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>观·藏 | 古代音律与青铜工坊</title>
+  <link rel="stylesheet" href="/src/theme/memphis.css" />
+  <link rel="stylesheet" href="/src/theme/story.css" />
+</head>
+<body>
+  <!-- 顶栏 -->
+  <header class="topbar">
+    <div class="brand">观<span class="dot">·</span>藏</div>
+    <nav class="scene-tabs" id="sceneTabs">
+      <button class="scene-tab is-active" data-scene="music-hall">古代音乐厅</button>
+      <button class="scene-tab" data-scene="bronze-workshop">青铜器铸造坊</button>
+    </nav>
+    <div class="mode-hint" id="modeHint">手势 · 摄像头（待接入）</div>
+    <a class="game-entry" href="/game.html">🛡️ 逆锈者：凤鸟纹爵</a>
+  </header>
+
+  <!-- 2.5D 展台 -->
+  <main class="stage" id="stage">
+    <!-- 孟菲斯装饰层（视差背景） -->
+    <div class="memphis-layer" data-depth="0.06">
+      <span class="m-disc"></span>
+      <span class="m-dot-teal"></span>
+      <span class="m-zig"></span>
+      <span class="m-squiggle"></span>
+      <span class="m-bar"></span>
+      <span class="m-dot-sm"></span>
+    </div>
+
+    <!-- 文物展示区（前景） -->
+    <section class="showcase" id="showcase" data-depth="0.16">
+      <div class="artifact" id="artifact">
+        <div class="artifact-figure" id="artifactFigure"></div>
+        <div class="artifact-shadow"></div>
+      </div>
+    </section>
+
+    <!-- 信息面板 -->
+    <aside class="info-panel" id="infoPanel">
+      <div class="info-index" id="infoIndex">01 / 05</div>
+      <h1 class="info-name" id="infoName">曾侯乙编钟</h1>
+      <div class="info-sub" id="infoSub">战国早期 · 青铜乐器</div>
+      <p class="info-desc" id="infoDesc"></p>
+      <div class="info-tags" id="infoTags"></div>
+      <div class="play-hint" id="playHint"></div>
+    </aside>
+
+    <!-- 导航 -->
+    <button class="nav-btn nav-prev" id="navPrev" aria-label="上一件">‹</button>
+    <button class="nav-btn nav-next" id="navNext" aria-label="下一件">›</button>
+
+    <!-- 底部文物指示点 -->
+    <div class="dots" id="dots"></div>
+
+    <!-- 「余音留声」个人声纹印章：录音按钮 + 已留存图腾陈列 -->
+    <div class="seal-dock" id="sealDock">
+      <button class="seal-btn" id="sealBtn">🎤 余音留声</button>
+      <div class="seal-shelf" id="sealShelf"></div>
+    </div>
+
+    <!-- 手势识别 HUD（摄像头画中画） -->
+    <div class="gesture-hud" id="gestureHud">
+      <div class="gesture-badge" id="gestureBadge">无手</div>
+      <div class="gesture-cam">
+        <video id="camVideo" playsinline muted></video>
+        <canvas id="camCanvas"></canvas>
+      </div>
+    </div>
+  </main>
+
+  <footer class="footbar">
+    <span>观·藏 · 儿童文物互动 · M1 静态骨架</span>
+    <span class="foot-cue">← → 切换文物 · 拖拽 / Q E 转动环游 · W 挥袖过场 · R 余音留声</span>
+  </footer>
+
+  <!-- 「挥袖过场」绸缎幕布转场（满版孟菲斯撞色，默认隐藏） -->
+  <div class="curtain" id="curtain" aria-hidden="true">
+    <span class="curtain-strip" style="--i:0"></span>
+    <span class="curtain-strip" style="--i:1"></span>
+    <span class="curtain-strip" style="--i:2"></span>
+    <span class="curtain-strip" style="--i:3"></span>
+    <span class="curtain-strip" style="--i:4"></span>
+    <span class="curtain-strip" style="--i:5"></span>
+    <div class="curtain-title" id="curtainTitle"></div>
+  </div>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>

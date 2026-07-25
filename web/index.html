@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23f2a51a'/%3E%3Cpath d='M18 21h28v7H35v20h-7V28H18z' fill='%23181818'/%3E%3C/svg%3E" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>InteractiMuse · 智触博物</title>
+  <link rel="stylesheet" href="/src/theme/memphis.css" />
+</head>
+<body>
+  <!-- 顶栏 -->
+  <header class="topbar">
+    <div class="brand">Interacti<span class="dot">Muse</span></div>
+    <nav class="scene-tabs" id="sceneTabs">
+      <button class="scene-tab" data-scene="music-hall">古代音乐厅</button>
+      <button class="scene-tab is-active" data-scene="bronze-workshop">青铜器铸造坊</button>
+    </nav>
+    <div class="mode-hint" id="modeHint">手势 · 双手识别（待接入）</div>
+    <button class="muse-start" id="museStart" hidden>开始深度探索</button>
+    <button class="ring-status" id="ringStatus" data-state="checking" type="button" aria-label="正在检查智能戒指连接" title="智能戒指">
+      <span class="ring-status-dot" aria-hidden="true"></span>
+      <span class="ring-status-label">检测戒指</span>
+    </button>
+    <button class="music-toggle" id="musicToggle" data-state="off" aria-pressed="false" aria-label="开启音乐 (M)" title="开启音乐 (M)">
+      <svg class="mt-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6.5 9H3v6h3.5L11 19z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>
+      <svg class="mt-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6.5 9H3v6h3.5L11 19z"/><path d="m16 9.5 5 5M21 9.5l-5 5"/></svg>
+    </button>
+  </header>
+
+  <!-- 3D 模型加载遮罩 -->
+  <div class="loading-overlay" id="loadingOverlay" style="display:none">
+    <div class="loading-spinner"></div>
+    <div class="loading-text">正在加载 3D 模型…</div>
+  </div>
+
+  <!-- 2.5D 展台 -->
+  <main class="stage" id="stage">
+    <!-- 孟菲斯装饰层（视差背景） -->
+    <div class="memphis-layer" data-depth="0.06">
+      <span class="m-disc"></span>
+      <span class="m-dot-teal"></span>
+      <span class="m-zig"></span>
+      <span class="m-squiggle"></span>
+      <span class="m-bar"></span>
+      <span class="m-dot-sm"></span>
+    </div>
+
+    <!-- 文物展示区（前景） -->
+    <section class="showcase" id="showcase" data-depth="0.16">
+      <div class="artifact" id="artifact">
+        <div class="artifact-figure" id="artifactFigure"></div>
+        <div class="artifact-shadow"></div>
+      </div>
+    </section>
+
+    <!-- 信息面板 -->
+    <aside class="info-panel" id="infoPanel">
+      <div class="info-index" id="infoIndex">01 / 05</div>
+      <h1 class="info-name" id="infoName">曾侯乙编钟</h1>
+      <div class="info-sub" id="infoSub">战国早期 · 青铜乐器</div>
+      <p class="info-desc" id="infoDesc"></p>
+      <div class="info-tags" id="infoTags"></div>
+      <div class="play-hint" id="playHint"></div>
+
+      <!-- 局部探索（仅爵文物启用）· 青铜探索罗盘卡 -->
+      <div class="explore-block" id="exploreBlock" hidden>
+        <div class="eb-header">
+          <div class="eb-titles">
+            <div class="eb-title">器形探索</div>
+            <div class="eb-sub" id="exploreHint">指向文物，发现结构线索</div>
+          </div>
+          <span class="eb-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="4 3"/><circle cx="12" cy="12" r="3" fill="currentColor"/></svg>
+          </span>
+        </div>
+        <div class="eb-progress">
+          <span class="ebp-label">已发现</span>
+          <b class="ebp-num" id="exploreCount">0</b>
+          <span class="ebp-total">/ 6</span>
+          <div class="ebp-track" id="exploreTrack"></div>
+        </div>
+        <ul class="explore-list" id="exploreList"></ul>
+        <button class="structure-btn" id="structureBtn">查看完整结构图</button>
+      </div>
+    </aside>
+
+    <!-- 导航 -->
+    <button class="nav-btn nav-prev" id="navPrev" aria-label="上一件">‹</button>
+    <button class="nav-btn nav-next" id="navNext" aria-label="下一件">›</button>
+
+    <!-- 部件信息浮层（点击模型部件时显示） -->
+    <div class="part-info" id="partInfo">
+      <div class="part-info-header">
+        <span class="part-info-dot"></span>
+        <h2 class="part-info-label" id="partInfoLabel"></h2>
+        <span class="part-info-child" id="partInfoChild"></span>
+      </div>
+      <p class="part-info-desc" id="partInfoDesc"></p>
+    </div>
+
+    <!-- 探索光标（食指/鼠标停留进度环） -->
+    <div class="explore-cursor" id="exploreCursor">
+      <svg viewBox="0 0 40 40">
+        <circle class="ring-bg" cx="20" cy="20" r="16"></circle>
+        <circle class="ring-fg" id="cursorRing" cx="20" cy="20" r="16"></circle>
+      </svg>
+      <span class="cursor-dot"></span>
+    </div>
+
+    <!-- 热点预览浮层（稳定停留后出现） -->
+    <div class="hotspot-preview" id="hotspotPreview">
+      <b id="hpName"></b>
+      <span id="hpHint"></span>
+    </div>
+
+    <!-- 右侧局部详情面板（默认收起，青铜探秘学习卡） -->
+    <aside class="part-detail" id="partDetail" aria-hidden="true">
+      <button class="pd-close" id="pdClose" aria-label="收起卡片">×</button>
+      <div class="pd-head">
+        <span class="pd-stamp" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="5.5"/><path d="M14.8 14.8 20 20"/></svg>
+        </span>
+        <div class="pd-head-text">
+          <div class="pd-child-title" id="pdChildTitle"></div>
+          <h2 class="pd-label" id="pdLabel"></h2>
+        </div>
+      </div>
+      <div class="pd-viewer-frame">
+        <span class="pd-viewer-tag">放大观察</span>
+        <div class="pd-viewer" id="pdViewer"></div>
+      </div>
+      <div class="pd-card" data-ico="pos">
+        <div class="pd-section-title">在器物中的位置</div>
+        <div class="pd-position" id="pdPosition"></div>
+      </div>
+      <div class="pd-card" data-ico="tag">
+        <div class="pd-section-title">相关术语与纹饰</div>
+        <div class="pd-terms" id="pdTerms"></div>
+      </div>
+      <div class="pd-card" data-ico="struct">
+        <div class="pd-section-title">结构说明</div>
+        <div class="pd-section" id="pdKnowledge"></div>
+      </div>
+      <div class="pd-card pd-card-story" data-ico="book">
+        <div class="pd-section-title">文物故事</div>
+        <div class="pd-section pd-story" id="pdStory"></div>
+      </div>
+      <button class="pd-collect" id="pdCollect">加入我的发现</button>
+    </aside>
+
+    <!-- 完整结构图模态弹层 -->
+    <div class="structure-modal" id="structureModal" hidden>
+      <div class="sm-backdrop" id="smBackdrop"></div>
+      <div class="sm-body">
+        <button class="sm-close" id="smClose" aria-label="关闭">×</button>
+        <div class="sm-title">西周垂冠凤鸟纹爵 · 完整结构图</div>
+        <div class="sm-active-part" id="smActivePart"></div>
+        <div class="sm-img-wrap" id="smImgWrap">
+          <img id="smImg" src="/assets/jue/jue-structure-reference.png" alt="完整结构图" draggable="false" />
+        </div>
+        <div class="sm-hint">滚轮缩放 · 拖动平移 · Esc 关闭</div>
+      </div>
+    </div>
+
+    <!-- 底部文物指示点 -->
+    <div class="dots" id="dots"></div>
+
+    <!-- 回正按钮 -->
+    <button class="reset-btn" id="resetBtn" title="回正视角 (R)">↻</button>
+
+    <!-- 调试面板（按 D 开关，默认隐藏） -->
+    <pre class="debug-panel" id="debugPanel"></pre>
+
+    <!-- 手势识别 HUD · 青铜镜组件 -->
+    <div class="gesture-hud" id="gestureHud">
+      <div class="gesture-badge" id="gestureBadge">
+        <span class="badge-dot"></span>
+        <span class="badge-text">无手</span>
+      </div>
+      <div class="bronze-mirror">
+        <!-- Layer 1: 摄像头视频（底层） -->
+        <video id="camVideo" class="mirror-video" playsinline muted></video>
+        <!-- Layer 2: 铜镜镜面滤镜（暗角+轻度铜色） -->
+        <div class="mirror-surface"></div>
+        <!-- Layer 3: 青铜镜框 PNG 覆盖层（顶层） -->
+        <img class="mirror-frame" src="/images/bronze-frame.png" alt="" draggable="false" />
+        <!-- Layer 4: 手势绘制 Canvas（最顶层） -->
+        <canvas id="camCanvas" class="mirror-canvas"></canvas>
+      </div>
+    </div>
+
+    <!-- InteractiMuse 四章深度学习模式 -->
+    <aside class="muse-panel" id="musePanel" hidden aria-live="polite">
+      <button class="muse-close" id="museClose" aria-label="退出深度探索">×</button>
+      <div class="muse-steps" aria-label="探索章节">
+        <span class="muse-step">旋转</span>
+        <span class="muse-step">认识</span>
+        <span class="muse-step">声音</span>
+        <span class="muse-step">总结</span>
+      </div>
+      <div class="muse-kicker" id="museKicker"></div>
+      <h2 class="muse-title" id="museTitle"></h2>
+      <p class="muse-prompt" id="musePrompt"></p>
+      <div class="muse-body" id="museBody"></div>
+      <div class="muse-progress"><span id="museProgressFill"></span></div>
+      <div class="muse-actions">
+        <button id="musePrev">上一章</button>
+        <button class="primary" id="museNext">下一章</button>
+      </div>
+    </aside>
+  </main>
+
+  <footer class="footbar">
+    <span>InteractiMuse · 智触博物 · 儿童文物深度学习系统</span>
+    <span class="foot-cue">手掌移动旋转 · 食指探索 · 握拳确认 · 双手开合缩放 · 比耶重置 · 拖拽旋转 · R回正 · D调试</span>
+  </footer>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>

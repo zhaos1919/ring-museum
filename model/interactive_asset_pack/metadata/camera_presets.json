@@ -1,0 +1,171 @@
+{
+  "artifactId": "western_zhou_pendant_crown_phoenix_jue",
+  "coordinateSpace": "JUE_ROOT local",
+  "presets": {
+    "view_default": {
+      "node": "view_default",
+      "position": [
+        -9.4,
+        -11.2,
+        6.3
+      ],
+      "target": [
+        0,
+        0,
+        2.65
+      ],
+      "focalLength": 66,
+      "duration": 1.2
+    },
+    "view_front": {
+      "node": "view_front",
+      "position": [
+        0,
+        -12.5,
+        3.2
+      ],
+      "target": [
+        0,
+        0,
+        3.05
+      ],
+      "focalLength": 72,
+      "duration": 1.0
+    },
+    "view_side": {
+      "node": "view_side",
+      "position": [
+        -11.0,
+        0,
+        3.4
+      ],
+      "target": [
+        0,
+        0,
+        3.2
+      ],
+      "focalLength": 68,
+      "duration": 1.0
+    },
+    "view_handle": {
+      "node": "view_handle",
+      "position": [
+        5.6,
+        7.0,
+        4.15
+      ],
+      "target": [
+        0.85,
+        1.0,
+        3.75
+      ],
+      "focalLength": 78,
+      "duration": 0.8
+    },
+    "view_spout": {
+      "node": "view_spout",
+      "position": [
+        -7.1,
+        -5.8,
+        6.4
+      ],
+      "target": [
+        -2.25,
+        0,
+        5.45
+      ],
+      "focalLength": 82,
+      "duration": 0.8
+    },
+    "view_tail": {
+      "node": "view_tail",
+      "position": [
+        6.8,
+        -5.0,
+        6.8
+      ],
+      "target": [
+        1.95,
+        0,
+        5.72
+      ],
+      "focalLength": 82,
+      "duration": 0.8
+    },
+    "view_top": {
+      "node": "view_top",
+      "position": [
+        0,
+        -0.2,
+        13.0
+      ],
+      "target": [
+        0,
+        0,
+        3.75
+      ],
+      "focalLength": 62,
+      "duration": 1.1
+    },
+    "view_bottom": {
+      "node": "view_bottom",
+      "position": [
+        0,
+        -6.0,
+        -6.2
+      ],
+      "target": [
+        0,
+        0,
+        0.3
+      ],
+      "focalLength": 62,
+      "duration": 1.1
+    },
+    "view_posts": {
+      "node": "view_posts",
+      "position": [
+        0,
+        -7.3,
+        8.1
+      ],
+      "target": [
+        0,
+        0,
+        6.0
+      ],
+      "focalLength": 85,
+      "duration": 0.8
+    },
+    "view_bird_pattern": {
+      "node": "view_bird_pattern",
+      "position": [
+        0,
+        -6.15,
+        3.45
+      ],
+      "target": [
+        0,
+        -0.85,
+        3.35
+      ],
+      "focalLength": 90,
+      "duration": 0.7
+    },
+    "view_inscription": {
+      "node": "view_inscription",
+      "position": [
+        3.0,
+        5.3,
+        3.55
+      ],
+      "target": [
+        0.72,
+        0.92,
+        3.45
+      ],
+      "focalLength": 92,
+      "duration": 0.7
+    }
+  }
+}

@@ -1,0 +1,298 @@
+/* ============================================================
+   孟菲斯撞色主题 · 观·藏
+   分层用色：展台满版撞色抓眼球；文物本体深色留白突出。
+   ============================================================ */
+:root {
+  /* 主配色 */
+  --red: #e7402e;
+  --teal: #17a29b;
+  --amber: #f5a623;
+  --white: #ffffff;
+  --ink: #1a1a1a;
+
+  /* 衍生 */
+  --red-deep: #c9331f;
+  --teal-deep: #0f7f79;
+  --paper: #fbf6ec;
+  --shadow-hard: 6px 6px 0 var(--ink);
+
+  --font-title: "Arial Black", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --font-body: "PingFang SC", "Microsoft YaHei", -apple-system, sans-serif;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { height: 100%; }
+body {
+  font-family: var(--font-body);
+  color: var(--ink);
+  background: var(--red);
+  overflow: hidden;
+  user-select: none;
+}
+
+/* ---------------- 顶栏 ---------------- */
+.topbar {
+  position: fixed; top: 0; left: 0; right: 0; height: 64px; z-index: 30;
+  display: flex; align-items: center; gap: 28px;
+  padding: 0 28px;
+  background: var(--ink);
+}
+.brand {
+  font-family: var(--font-title); font-weight: 900; font-size: 22px;
+  color: var(--white); letter-spacing: 2px;
+}
+.brand .dot { color: var(--amber); }
+.scene-tabs { display: flex; gap: 10px; }
+.scene-tab {
+  font-family: var(--font-body); font-weight: 700; font-size: 14px;
+  color: var(--white); background: transparent; border: none; cursor: pointer;
+  padding: 8px 16px; border-radius: 20px; transition: all .2s;
+}
+.scene-tab:hover { background: rgba(255,255,255,.12); }
+.scene-tab.is-active { background: var(--amber); color: var(--ink); }
+.mode-hint {
+  margin-left: auto; font-size: 12px; font-weight: 700; color: var(--ink);
+  background: var(--teal); padding: 6px 14px; border-radius: 20px;
+}
+
+/* ---------------- 展台 ---------------- */
+.stage {
+  position: relative; height: 100vh; padding-top: 64px; padding-bottom: 44px;
+  overflow: hidden;
+  background:
+    linear-gradient(180deg, transparent 0 54%, var(--teal) 54% 100%),
+    var(--red);
+  transition: background .6s ease;
+}
+/* 场景切换：铸造坊偏冷、音乐厅偏暖 */
+.stage[data-scene="bronze-workshop"] {
+  background:
+    linear-gradient(180deg, transparent 0 54%, var(--red) 54% 100%),
+    var(--teal);
+}
+
+/* 孟菲斯装饰层（视差背景） */
+.memphis-layer { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
+.memphis-layer span { position: absolute; display: block; }
+.m-disc {
+  width: 340px; height: 340px; border-radius: 50%; background: var(--amber);
+  top: 50%; left: 50%; transform: translate(-50%, -54%);
+  box-shadow: var(--shadow-hard);
+}
+.m-dot-teal {
+  width: 110px; height: 110px; border-radius: 50%; background: var(--teal);
+  top: 120px; left: 8%;
+}
+.stage[data-scene="bronze-workshop"] .m-dot-teal { background: var(--amber); }
+.m-dot-sm {
+  width: 46px; height: 46px; border-radius: 50%; background: var(--amber);
+  top: 30%; left: 22%;
+}
+.m-zig {
+  left: 5%; bottom: 8%; width: 150px; height: 90px;
+  background: repeating-linear-gradient(-45deg, var(--amber) 0 16px, transparent 16px 32px);
+}
+.stage[data-scene="bronze-workshop"] .m-zig {
+  background: repeating-linear-gradient(-45deg, var(--teal) 0 16px, transparent 16px 32px);
+}
+.m-squiggle {
+  top: 26%; right: 12%; width: 90px; height: 50px;
+  border: 6px solid var(--white);
+  border-color: var(--white) transparent transparent transparent;
+  border-radius: 50%; transform: rotate(18deg);
+}
+.m-bar {
+  right: -40px; top: 40%; width: 260px; height: 16px; background: var(--white);
+  transform: rotate(-24deg); border-radius: 8px;
+}
+
+/* ---------------- 文物展示区 ---------------- */
+.showcase {
+  position: absolute; inset: 64px 0 44px 0; z-index: 3;
+  display: flex; align-items: center; justify-content: center;
+}
+.artifact { position: relative; width: 320px; height: 400px; }
+.artifact-figure {
+  position: absolute; inset: 0;
+  display: flex; align-items: center; justify-content: center;
+  filter: drop-shadow(10px 12px 0 rgba(0,0,0,.35));
+  transition: transform .5s cubic-bezier(.34,1.56,.64,1), opacity .35s;
+  perspective: 900px; /* 「转动即环游」为内部 svg/img 的 rotationY 提供景深 */
+}
+.artifact-figure svg { width: 100%; height: 100%; }
+.artifact-shadow {
+  position: absolute; bottom: -6px; left: 50%; transform: translateX(-50%);
+  width: 220px; height: 34px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(0,0,0,.32), transparent 70%);
+  filter: blur(3px);
+}
+/* 切换动画状态 */
+.artifact-figure.leaving { transform: translateX(-60px) scale(.9); opacity: 0; }
+.artifact-figure.entering { transform: translateX(60px) scale(.9); opacity: 0; }
+
+/* ---------------- 信息面板 ---------------- */
+.info-panel {
+  position: absolute; z-index: 6; left: 48px; top: 120px; max-width: 340px;
+  color: var(--white);
+}
+.info-index {
+  font-family: var(--font-title); font-size: 13px; letter-spacing: 3px;
+  color: var(--ink); background: var(--white); display: inline-block;
+  padding: 3px 10px; border-radius: 4px; margin-bottom: 14px;
+}
+.info-name {
+  font-family: var(--font-title); font-weight: 900; font-size: 46px;
+  line-height: 1.05; color: var(--white);
+  text-shadow: 4px 4px 0 var(--ink);
+  margin-bottom: 12px;
+}
+.info-sub {
+  font-size: 14px; font-weight: 700; letter-spacing: 2px; color: var(--ink);
+  background: var(--amber); display: inline-block; padding: 4px 12px;
+  border-radius: 4px; margin-bottom: 16px;
+}
+.info-desc { font-size: 14px; line-height: 1.8; color: var(--white); margin-bottom: 16px; }
+.info-tags { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+.tag {
+  font-size: 12px; font-weight: 700; padding: 4px 12px; border-radius: 20px;
+  background: var(--ink); color: var(--white);
+}
+.play-hint {
+  font-size: 13px; line-height: 1.7; color: var(--ink); background: var(--white);
+  border-left: 6px solid var(--red); padding: 12px 14px; border-radius: 8px;
+}
+.play-hint b { color: var(--red); }
+
+/* ---------------- 导航 ---------------- */
+.nav-btn {
+  position: absolute; z-index: 8; top: 50%; transform: translateY(-50%);
+  width: 60px; height: 60px; border-radius: 50%; border: none; cursor: pointer;
+  font-size: 32px; font-weight: 900; color: var(--white); background: var(--ink);
+  box-shadow: var(--shadow-hard); transition: transform .15s;
+}
+.nav-btn:hover { transform: translateY(-50%) scale(1.08); }
+.nav-btn:active { transform: translateY(-50%) scale(.94); }
+.nav-prev { left: 32px; }
+.nav-next { right: 32px; }
+
+/* ---------------- 底部指示点 ---------------- */
+.dots {
+  position: absolute; z-index: 8; bottom: 24px; left: 50%; transform: translateX(-50%);
+  display: flex; gap: 12px;
+}
+.dot-item {
+  width: 14px; height: 14px; border-radius: 50%; background: rgba(255,255,255,.5);
+  cursor: pointer; transition: all .2s; border: 2px solid var(--ink);
+}
+.dot-item.is-active { background: var(--amber); transform: scale(1.3); }
+
+/* ---------------- 底栏 ---------------- */
+.footbar {
+  position: fixed; bottom: 0; left: 0; right: 0; height: 44px; z-index: 30;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 28px; background: var(--ink); color: rgba(255,255,255,.7);
+  font-size: 12px;
+}
+.foot-cue { color: var(--amber); font-weight: 700; }
+
+/* ---------------- 手势识别 HUD ---------------- */
+.gesture-hud {
+  position: absolute; z-index: 9; right: 28px; bottom: 60px;
+  display: flex; flex-direction: column; align-items: flex-end; gap: 10px;
+}
+.gesture-badge {
+  font-family: var(--font-title); font-size: 18px; font-weight: 900;
+  color: var(--ink); background: var(--white);
+  padding: 8px 16px; border: 3px solid var(--ink); border-radius: 10px;
+  box-shadow: 4px 4px 0 var(--ink); transition: background .15s, transform .15s;
+}
+.gesture-badge[data-gesture="grab"] { background: var(--amber); transform: scale(1.12); }
+.gesture-badge[data-gesture="fist"],
+.gesture-badge[data-gesture="one_finger"],
+.gesture-badge[data-gesture="two_fingers"],
+.gesture-badge[data-gesture="three_fingers"],
+.gesture-badge[data-gesture="open_palm"] { background: var(--teal); color: var(--white); }
+.gesture-cam {
+  position: relative; width: 200px; height: 150px; overflow: hidden;
+  border: 3px solid var(--ink); border-radius: 12px;
+  box-shadow: var(--shadow-hard); background: var(--ink);
+}
+.gesture-cam video, .gesture-cam canvas {
+  position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+  transform: scaleX(-1); /* 镜像，符合儿童直觉 */
+}
+.gesture-cam canvas { transform: none; /* 覆盖层坐标已手动镜像 */ }
+
+/* ---------------- 「挥袖过场」绸缎幕布 ---------------- */
+.curtain {
+  position: fixed; inset: 0; z-index: 50; display: none;
+  pointer-events: none; overflow: hidden;
+}
+.curtain-strip {
+  position: absolute; top: -8%; height: 116%;
+  width: calc(100% / 6 + 1px);
+  left: calc(var(--i) * (100% / 6));
+  transform-origin: top center; will-change: transform;
+  box-shadow: 0 0 40px rgba(0,0,0,.12);
+}
+/* 撞色循环：红/青/橙/墨/白/红，甩开时如彩色绸缎 */
+.curtain-strip:nth-child(1) { background: var(--red); }
+.curtain-strip:nth-child(2) { background: var(--teal); }
+.curtain-strip:nth-child(3) { background: var(--amber); }
+.curtain-strip:nth-child(4) { background: var(--ink); }
+.curtain-strip:nth-child(5) { background: var(--white); }
+.curtain-strip:nth-child(6) { background: var(--red-deep); }
+.curtain-title {
+  position: absolute; inset: 0; z-index: 2;
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--font-title); font-size: 64px; font-weight: 900;
+  color: var(--white); letter-spacing: 4px;
+  text-shadow: 6px 6px 0 var(--ink); pointer-events: none;
+}
+
+@media (max-width: 860px) {
+  .info-panel { left: 20px; top: 96px; max-width: 60vw; }
+  .info-name { font-size: 34px; }
+  .scene-tabs { display: none; }
+  .gesture-cam { width: 140px; height: 105px; }
+  .curtain-title { font-size: 40px; }
+}
+
+/* ---------------- 「余音留声」个人声纹印章 ---------------- */
+.seal-dock {
+  position: absolute; z-index: 9; right: 28px; bottom: 220px;
+  display: flex; flex-direction: column; align-items: flex-end; gap: 12px;
+}
+.seal-btn {
+  font-family: var(--font-title); font-size: 15px; font-weight: 900;
+  color: var(--white); background: var(--red); cursor: pointer;
+  border: 3px solid var(--ink); border-radius: 24px; padding: 10px 18px;
+  box-shadow: var(--shadow-hard); transition: transform .15s, background .2s;
+}
+.seal-btn:hover { transform: translateY(-2px); }
+.seal-btn:active { transform: translateY(1px); }
+.seal-btn.is-recording {
+  background: var(--amber); color: var(--ink);
+  animation: sealPulse .9s ease-in-out infinite;
+}
+@keyframes sealPulse {
+  0%, 100% { box-shadow: 6px 6px 0 var(--ink), 0 0 0 0 rgba(245,166,35,.6); }
+  50% { box-shadow: 6px 6px 0 var(--ink), 0 0 0 14px rgba(245,166,35,0); }
+}
+.seal-shelf { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 10px; max-width: 210px; }
+.seal-badge {
+  width: 58px; height: 58px; border-radius: 12px; overflow: hidden;
+  box-shadow: 4px 4px 0 var(--ink);
+}
+.seal-badge svg { width: 100%; height: 100%; display: block; }
+.seal-badge.pop { animation: sealPop .5s cubic-bezier(.34,1.56,.64,1); }
+@keyframes sealPop {
+  0% { transform: scale(0) rotate(-20deg); opacity: 0; }
+  100% { transform: scale(1) rotate(0); opacity: 1; }
+}
+
+@media (max-width: 860px) {
+  .seal-btn { font-size: 13px; padding: 8px 14px; }
+  .seal-badge { width: 46px; height: 46px; }
+}
+
