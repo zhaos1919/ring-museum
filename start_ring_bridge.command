@@ -7,7 +7,7 @@ python_bin="/opt/homebrew/bin/python3.11"
 bridge_port=8765
 bridge_status_url="http://127.0.0.1:${bridge_port}/api/ring/status"
 local_museum_url="http://127.0.0.1:${bridge_port}/"
-production_origin="https://ring-museum.netlify.app"
+production_origin="https://interactimuse.netlify.app"
 required_bridge_version=2
 
 if [[ ! -x "$python_bin" ]]; then

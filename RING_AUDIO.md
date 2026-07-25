@@ -57,7 +57,7 @@ npm run dev
 线上网页不能直接连接电脑蓝牙，仍需由访问网页的同一台电脑运行本机桥接：
 
 1. 双击项目根目录的 `start_ring_bridge.command`，保持终端窗口运行；
-2. 使用同一台电脑打开 `https://ring-museum.netlify.app`；
+2. 使用同一台电脑打开 `https://interactimuse.netlify.app`；
 3. 点击页面右上角的指环状态按钮重新检测；
 4. 浏览器如提示允许访问本地网络，请选择允许。
 

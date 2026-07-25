@@ -226,7 +226,7 @@ def cors_headers(request: web.Request) -> dict[str, str]:
     origin = request.headers.get("Origin", "")
     is_local = origin.startswith(("http://localhost:", "http://127.0.0.1:"))
     is_netlify = bool(re.fullmatch(
-        r"https://(?:[a-z0-9-]+--)?ring-museum\.netlify\.app",
+        r"https://(?:[a-z0-9-]+--)?interactimuse\.netlify\.app",
         origin,
     ))
     allowed = origin if is_local or is_netlify else ""
