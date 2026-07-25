@@ -4,6 +4,9 @@ set -e
 script_dir=${0:A:h}
 venv_dir="$script_dir/.venv-ring-bridge"
 python_bin="/opt/homebrew/bin/python3.11"
+bridge_port=8765
+bridge_status_url="http://127.0.0.1:${bridge_port}/api/ring/status"
+production_origin="https://ring-museum.netlify.app"
 
 if [[ ! -x "$python_bin" ]]; then
   python_bin=$(command -v python3.11 || true)
@@ -24,5 +27,48 @@ if ! "$venv_dir/bin/python" -c "import aiohttp, bleak, numpy" 2>/dev/null; then
   "$venv_dir/bin/pip" install -r "$script_dir/hmm_gesture/ring_bridge_requirements.txt"
 fi
 
+# 重复双击时优先复用已经正常运行、且支持线上网页的桥接实例。
+if bridge_headers=$(/usr/bin/curl -sS --max-time 2 \
+  -D - -o /tmp/interactimuse-ring-status.json \
+  -H "Origin: $production_origin" "$bridge_status_url" 2>/dev/null); then
+  if [[ "$bridge_headers" == *"Access-Control-Allow-Origin: $production_origin"* ]]; then
+    bridge_connected=$("$venv_dir/bin/python" - <<'PY'
+import json
+try:
+    with open("/tmp/interactimuse-ring-status.json", encoding="utf-8") as source:
+        print("yes" if json.load(source).get("connected") else "no")
+except Exception:
+    print("no")
+PY
+)
+    if [[ "$bridge_connected" == "yes" ]]; then
+      echo "智能戒指桥接已经在运行，并且戒指已连接。无需重复启动。"
+    else
+      echo "智能戒指桥接已经在运行，正在后台自动重试发现戒指。"
+      echo "请让戒指保持唤醒并靠近电脑，然后在网页右上角点击连接状态刷新。"
+    fi
+    exit 0
+  fi
+fi
+
+# 如果占用端口的是本项目旧版桥接，安全停止后启动当前版本。
+port_pid=$(/usr/sbin/lsof -tiTCP:"$bridge_port" -sTCP:LISTEN 2>/dev/null | /usr/bin/head -1 || true)
+if [[ -n "$port_pid" ]]; then
+  port_command=$(/bin/ps -p "$port_pid" -o command= 2>/dev/null || true)
+  if [[ "$port_command" == *"$script_dir/hmm_gesture/ring_bridge.py"* ]]; then
+    echo "检测到旧版戒指桥接仍占用端口，正在重启…"
+    /bin/kill "$port_pid"
+    for _ in {1..30}; do
+      /usr/sbin/lsof -tiTCP:"$bridge_port" -sTCP:LISTEN >/dev/null 2>&1 || break
+      /bin/sleep 0.1
+    done
+  else
+    echo "无法启动：端口 $bridge_port 正被其他程序占用。"
+    echo "占用进程：${port_command:-PID $port_pid}"
+    exit 1
+  fi
+fi
+
 echo "正在启动戒指桥接。macOS 首次使用时请允许终端访问蓝牙。"
-exec "$venv_dir/bin/python" "$script_dir/hmm_gesture/ring_bridge.py"
+echo "戒指首次扫描失败时服务不会退出；请保持戒指唤醒，网页刷新会触发自动重试。"
+exec "$venv_dir/bin/python" -u "$script_dir/hmm_gesture/ring_bridge.py"
