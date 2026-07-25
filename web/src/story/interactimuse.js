@@ -557,8 +557,11 @@ export class InteractiMuseStory {
         : location.protocol === 'https:'
           ? '本机指环桥接未连接 · 请先启动桥接，或使用浏览器麦克风'
           : '指环未连接 · 浏览器麦克风兜底';
+      const localBridgeLink = !this.voiceSeal.ringConnected && location.protocol === 'https:'
+        ? '<a class="muse-local-link" href="http://127.0.0.1:8765/">打开本机指环版</a>'
+        : '';
       this.el.body.innerHTML = `
-        <div class="muse-source">${source}</div>
+        <div class="muse-source">${source}</div>${localBridgeLink}
         <p class="muse-question">“如果凤鸟纹爵能听见，你想对它说什么？”</p>
         <div class="muse-record-row">
           <button class="muse-record" id="museRecord">${this.voice ? '重新录音' : '开始录音'}</button>

@@ -17,6 +17,8 @@ from aiohttp import web
 from bleak import BleakScanner
 
 SDK_DIR = Path(__file__).resolve().parent / "ring_sdk"
+WEB_DIST_DIR = Path(__file__).resolve().parent.parent / "web" / "dist"
+BRIDGE_VERSION = 2
 sys.path.insert(0, str(SDK_DIR))
 import ring_sound as sdk  # noqa: E402
 
@@ -253,6 +255,7 @@ async def status(request: web.Request) -> web.Response:
     return web.json_response(
         {
             "bridge": True,
+            "bridgeVersion": BRIDGE_VERSION,
             "connected": bridge.connected,
             "connecting": not bridge.connected,
             "address": bridge.address,
@@ -261,6 +264,32 @@ async def status(request: web.Request) -> web.Response:
         },
         headers=cors_headers(request),
     )
+
+
+async def local_web(request: web.Request) -> web.StreamResponse:
+    """Serve the built museum locally so ring access never depends on PNA/CORS."""
+    if not WEB_DIST_DIR.is_dir():
+        return web.Response(
+            text=(
+                "本机网页尚未构建。请在项目 web 目录运行 npm install && npm run build，"
+                "然后重新启动桥接。"
+            ),
+            status=503,
+            content_type="text/plain",
+            charset="utf-8",
+        )
+
+    requested = request.match_info.get("path", "").lstrip("/") or "index.html"
+    candidate = (WEB_DIST_DIR / requested).resolve()
+    try:
+        candidate.relative_to(WEB_DIST_DIR.resolve())
+    except ValueError:
+        raise web.HTTPForbidden()
+
+    if candidate.is_file():
+        return web.FileResponse(candidate)
+    # 当前项目没有 history 路由；回退首页仅用于本机入口及尾部斜杠。
+    return web.FileResponse(WEB_DIST_DIR / "index.html")
 
 
 async def record(request: web.Request) -> web.Response:
@@ -339,6 +368,7 @@ def create_app(address: str | None = None) -> web.Application:
     app.router.add_get("/api/ring/status", status)
     app.router.add_post("/api/ring/record", record)
     app.router.add_get("/api/ring/events", recording_events)
+    app.router.add_get("/{path:.*}", local_web)
     app.on_startup.append(startup)
     app.on_cleanup.append(cleanup)
     return app

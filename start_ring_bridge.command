@@ -6,7 +6,9 @@ venv_dir="$script_dir/.venv-ring-bridge"
 python_bin="/opt/homebrew/bin/python3.11"
 bridge_port=8765
 bridge_status_url="http://127.0.0.1:${bridge_port}/api/ring/status"
+local_museum_url="http://127.0.0.1:${bridge_port}/"
 production_origin="https://ring-museum.netlify.app"
+required_bridge_version=2
 
 if [[ ! -x "$python_bin" ]]; then
   python_bin=$(command -v python3.11 || true)
@@ -32,22 +34,28 @@ if bridge_headers=$(/usr/bin/curl -sS --max-time 2 \
   -D - -o /tmp/interactimuse-ring-status.json \
   -H "Origin: $production_origin" "$bridge_status_url" 2>/dev/null); then
   if [[ "$bridge_headers" == *"Access-Control-Allow-Origin: $production_origin"* ]]; then
-    bridge_connected=$("$venv_dir/bin/python" - <<'PY'
+    read -r bridge_version bridge_connected <<< "$("$venv_dir/bin/python" - <<'PY'
 import json
 try:
     with open("/tmp/interactimuse-ring-status.json", encoding="utf-8") as source:
-        print("yes" if json.load(source).get("connected") else "no")
+        status = json.load(source)
+        print(status.get("bridgeVersion", 0), "yes" if status.get("connected") else "no")
 except Exception:
-    print("no")
+    print(0, "no")
 PY
-)
-    if [[ "$bridge_connected" == "yes" ]]; then
-      echo "智能戒指桥接已经在运行，并且戒指已连接。无需重复启动。"
-    else
-      echo "智能戒指桥接已经在运行，正在后台自动重试发现戒指。"
-      echo "请让戒指保持唤醒并靠近电脑，然后在网页右上角点击连接状态刷新。"
+)"
+    if (( bridge_version >= required_bridge_version )); then
+      if [[ "$bridge_connected" == "yes" ]]; then
+        echo "智能戒指桥接已经在运行，并且戒指已连接。"
+      else
+        echo "智能戒指桥接已经在运行，正在后台自动重试发现戒指。"
+        echo "请让戒指保持唤醒并靠近电脑。"
+      fi
+      echo "正在打开不受浏览器本地网络限制的本机指环版：$local_museum_url"
+      /usr/bin/open "$local_museum_url"
+      exit 0
     fi
-    exit 0
+    echo "检测到旧版桥接，正在升级重启…"
   fi
 fi
 
@@ -71,4 +79,13 @@ fi
 
 echo "正在启动戒指桥接。macOS 首次使用时请允许终端访问蓝牙。"
 echo "戒指首次扫描失败时服务不会退出；请保持戒指唤醒，网页刷新会触发自动重试。"
+(
+  for _ in {1..50}; do
+    if /usr/bin/curl -sS --max-time 1 "$bridge_status_url" >/dev/null 2>&1; then
+      /usr/bin/open "$local_museum_url"
+      exit 0
+    fi
+    /bin/sleep 0.1
+  done
+) &
 exec "$venv_dir/bin/python" -u "$script_dir/hmm_gesture/ring_bridge.py"
