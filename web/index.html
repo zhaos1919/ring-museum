@@ -5,9 +5,31 @@
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23f2a51a'/%3E%3Cpath d='M18 21h28v7H35v20h-7V28H18z' fill='%23181818'/%3E%3C/svg%3E" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>InteractiMuse · 智触博物</title>
-  <link rel="stylesheet" href="/src/theme/memphis.css" />
+  <style id="source-open-guard-style">
+    .source-open-guard { display: none; }
+    html[data-source-open="true"] body > :not(.source-open-guard) { display: none !important; }
+    html[data-source-open="true"] .source-open-guard {
+      display: grid; min-height: 100vh; place-content: center; gap: 14px;
+      padding: 32px; box-sizing: border-box; color: #f7ecd1; background: #16130f;
+      font: 18px/1.65 system-ui, -apple-system, "PingFang SC", sans-serif; text-align: center;
+    }
+    .source-open-guard strong { color: #f5a623; font-size: 30px; }
+    .source-open-guard code { padding: 6px 10px; color: #fff; background: #332b20; border-radius: 7px; }
+  </style>
+  <script>
+    if (location.protocol === 'file:') document.documentElement.dataset.sourceOpen = 'true';
+    window.setTimeout(() => {
+      if (!window.__interactiMuseBooted) document.documentElement.dataset.sourceOpen = 'true';
+    }, 6000);
+  </script>
+  <link rel="stylesheet" href="/src/theme/memphis.css" onerror="document.documentElement.dataset.sourceOpen='true'" />
 </head>
 <body>
+  <div class="source-open-guard" role="alert">
+    <strong>当前打开方式无法运行应用</strong>
+    <span>请返回项目文件夹，双击“启动 InteractiMuse.command”。</span>
+    <span>开发者也可以在 web 文件夹运行：<code>npm run dev</code></span>
+  </div>
   <!-- 顶栏 -->
   <header class="topbar">
     <div class="brand">Interacti<span class="dot">Muse</span></div>
@@ -76,7 +98,7 @@
         <div class="eb-progress">
           <span class="ebp-label">已发现</span>
           <b class="ebp-num" id="exploreCount">0</b>
-          <span class="ebp-total">/ 6</span>
+          <span class="ebp-total">/ <span id="exploreTotal">0</span></span>
           <div class="ebp-track" id="exploreTrack"></div>
         </div>
         <ul class="explore-list" id="exploreList"></ul>
@@ -109,6 +131,7 @@
 
     <!-- 热点预览浮层（稳定停留后出现） -->
     <div class="hotspot-preview" id="hotspotPreview">
+      <div class="hp-model" id="hpModel" hidden></div>
       <b id="hpName"></b>
       <span id="hpHint"></span>
     </div>
@@ -153,7 +176,7 @@
       <div class="sm-backdrop" id="smBackdrop"></div>
       <div class="sm-body">
         <button class="sm-close" id="smClose" aria-label="关闭">×</button>
-        <div class="sm-title">西周垂冠凤鸟纹爵 · 完整结构图</div>
+        <div class="sm-title" id="smTitle">完整结构图</div>
         <div class="sm-active-part" id="smActivePart"></div>
         <div class="sm-img-wrap" id="smImgWrap">
           <img id="smImg" src="/assets/jue/jue-structure-reference.png" alt="完整结构图" draggable="false" />
@@ -197,6 +220,17 @@
         <span class="muse-step">认识</span>
         <span class="muse-step">声音</span>
         <span class="muse-step">总结</span>
+      </div>
+      <div class="muse-depth" id="museDepth" hidden aria-label="内容深度">
+        <span>内容深度</span>
+        <button type="button" data-depth="basic">基础探索</button>
+        <button type="button" data-depth="research">深度研究</button>
+      </div>
+      <div class="muse-overall" id="museOverall" hidden>
+        <div><span>总进度</span><b id="museOverallText">0%</b><button type="button" id="museReset">重置</button></div>
+        <div class="muse-overall-track" id="museOverallTrack" aria-label="深度探索总进度">
+          <i></i><i></i><i></i><i></i>
+        </div>
       </div>
       <div class="muse-kicker" id="museKicker"></div>
       <h2 class="muse-title" id="museTitle"></h2>

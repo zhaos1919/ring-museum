@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>后母戊鼎 GLB 材质验证</title>
+    <style>
+      html,body{margin:0;height:100%;background:#d9d9d9;font-family:system-ui;color:#111}
+      #view{width:100%;height:100%} #status{position:fixed;left:16px;top:16px;padding:10px 14px;background:#ffffffe6;border-radius:8px;white-space:pre-line}
+    </style>
+  </head>
+  <body>
+    <div id="view"></div><div id="status">正在加载…</div>
+    <script type="module">
+      import * as THREE from 'three';
+      import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+      const host=document.querySelector('#view'), status=document.querySelector('#status');
+      const scene=new THREE.Scene();
+      const camera=new THREE.PerspectiveCamera(35,innerWidth/innerHeight,.1,100);
+      const renderer=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});
+      renderer.setSize(innerWidth,innerHeight); renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+      renderer.outputColorSpace=THREE.SRGBColorSpace; renderer.toneMapping=THREE.ACESFilmicToneMapping; renderer.toneMappingExposure=1.25;
+      host.appendChild(renderer.domElement);
+      scene.add(new THREE.HemisphereLight(0xffffff,0x443b34,2.2));
+      const key=new THREE.DirectionalLight(0xfff3df,3.5); key.position.set(4,6,5); scene.add(key);
+      const rim=new THREE.DirectionalLight(0xb8dfff,2); rim.position.set(-4,3,-4); scene.add(rim);
+      new GLTFLoader().load('/models/houmuwu-ding-web.glb',(gltf)=>{
+        const root=gltf.scene; scene.add(root);
+        const box=new THREE.Box3().setFromObject(root), center=box.getCenter(new THREE.Vector3()), size=box.getSize(new THREE.Vector3());
+        const scale=1.9/Math.max(size.x,size.y,size.z); root.scale.setScalar(scale);
+        root.position.copy(center).multiplyScalar(-scale);
+        camera.position.set(0,.15,4.2); camera.lookAt(0,0,0);
+        const mats=[]; root.traverse(o=>{if(o.isMesh){o.geometry.computeBoundingSphere(); mats.push({node:o.name||'(unnamed)',material:o.material.name,maps:{base:!!o.material.map,normal:!!o.material.normalMap,metalRough:!!(o.material.metalnessMap&&o.material.roughnessMap)}})}});
+        window.__HOUMUWU_VALIDATION__={loaded:true,materials:mats,box:size.toArray(),renderer:renderer.info};
+        status.textContent=`已加载 · ${mats.length} 个网格\n${mats.map(m=>`${m.material}: ${m.maps.base&&m.maps.normal&&m.maps.metalRough?'PBR 完整':'贴图缺失'}`).join('\n')}`;
+        function frame(t){root.rotation.y=t*.00012;renderer.render(scene,camera);requestAnimationFrame(frame)} requestAnimationFrame(frame);
+      },undefined,(error)=>{status.textContent='加载失败：'+error.message;window.__HOUMUWU_VALIDATION__={loaded:false,error:String(error)}});
+    </script>
+  </body>
+</html>

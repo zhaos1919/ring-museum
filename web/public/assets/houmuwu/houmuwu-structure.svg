@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="900" viewBox="0 0 1400 900">
+  <defs>
+    <linearGradient id="paper" x2="0" y2="1"><stop stop-color="#f8f0df"/><stop offset="1" stop-color="#e8d6b5"/></linearGradient>
+    <linearGradient id="bronze" x2="1" y2="1"><stop stop-color="#304f43"/><stop offset=".5" stop-color="#8b7045"/><stop offset="1" stop-color="#263e36"/></linearGradient>
+    <pattern id="lei" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M4 28V4h24v18H10V10h12v6h-6" fill="none" stroke="#d7b56c" stroke-width="3" opacity=".55"/></pattern>
+    <filter id="shadow"><feDropShadow dx="0" dy="8" stdDeviation="8" flood-opacity=".22"/></filter>
+    <style>
+      .title{font:700 38px system-ui,'PingFang SC',sans-serif;fill:#49371f;letter-spacing:6px}.sub{font:18px system-ui,'PingFang SC',sans-serif;fill:#856c48}.label{font:700 25px system-ui,'PingFang SC',sans-serif;fill:#49371f}.note{font:17px system-ui,'PingFang SC',sans-serif;fill:#765f3d}.line{fill:none;stroke:#b27322;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}.dot{fill:#f5a623;stroke:#fff7e8;stroke-width:4}.part{fill:url(#bronze);stroke:#182d28;stroke-width:8;stroke-linejoin:round}.orn{fill:url(#lei);stroke:#b6985b;stroke-width:3}
+    </style>
+  </defs>
+  <rect width="1400" height="900" fill="url(#paper)"/>
+  <path d="M0 90H1400M0 810H1400" stroke="#c6a66e" stroke-width="2" opacity=".45"/>
+  <text x="700" y="58" text-anchor="middle" class="title">后母戊鼎 · 完整结构示意</text>
+  <text x="700" y="88" text-anchor="middle" class="sub">正面观察 · 六处器形与纹饰线索</text>
+
+  <g filter="url(#shadow)">
+    <path class="part" d="M465 232V128Q465 82 515 82H548Q598 82 598 128V232H548V145Q548 126 529 126Q510 126 510 145V232Z"/>
+    <path class="part" d="M802 232V128Q802 82 852 82H885Q935 82 935 128V232H885V145Q885 126 866 126Q847 126 847 145V232Z"/>
+    <path class="part" d="M397 218H1003V270H397Z"/>
+    <path class="part" d="M430 270H970V615H430Z"/>
+    <path class="orn" d="M448 292H952V390H448Z"/>
+    <path class="orn" d="M448 492H952V592H448Z"/>
+    <rect class="part" x="455" y="615" width="112" height="222" rx="14"/><rect class="part" x="644" y="615" width="112" height="240" rx="14"/><rect class="part" x="833" y="615" width="112" height="222" rx="14"/>
+    <rect class="orn" x="455" y="615" width="112" height="104"/><rect class="orn" x="644" y="615" width="112" height="104"/><rect class="orn" x="833" y="615" width="112" height="104"/>
+    <path d="M690 270V615M430 432H970" stroke="#c5a05d" stroke-width="16"/>
+    <path d="M700 311c-44-49-111-37-134 7 28-8 52 1 67 31 17-21 39-33 67-38 28 5 50 17 67 38 15-30 39-39 67-31-23-44-90-56-134-7Z" fill="#c29e57" stroke="#4b3d29" stroke-width="6"/>
+    <circle cx="650" cy="333" r="10" fill="#263e36"/><circle cx="750" cy="333" r="10" fill="#263e36"/>
+    <path d="M487 115q44 35 88 0M824 115q44 35 88 0" class="line" opacity=".8"/>
+  </g>
+
+  <path class="line" d="M510 128H278V158"/><circle class="dot" cx="510" cy="128" r="9"/><text class="label" x="92" y="145">鼎耳</text><text class="note" x="92" y="174">搬运与系挂；器身铸成后再装范浇铸</text>
+  <path class="line" d="M935 144h190v-22"/><circle class="dot" cx="935" cy="144" r="9"/><text class="label" x="1145" y="116">双虎食人首纹</text><text class="note" x="1145" y="145">位于鼎耳外侧</text>
+  <path class="line" d="M700 332H1115"/><circle class="dot" cx="700" cy="332" r="9"/><text class="label" x="1145" y="326">鼎身饕餮纹</text><text class="note" x="1145" y="355">左右对称的主体兽面</text>
+  <path class="line" d="M526 368H250v46"/><circle class="dot" cx="526" cy="368" r="9"/><text class="label" x="92" y="422">云雷纹</text><text class="note" x="92" y="451">衬托主体纹饰的细密地纹</text>
+  <path class="line" d="M700 505H1115"/><circle class="dot" cx="700" cy="505" r="9"/><text class="label" x="1145" y="499">扉棱</text><text class="note" x="1145" y="528">强化转角与纹饰中轴</text>
+  <path class="line" d="M511 686H260v72"/><circle class="dot" cx="511" cy="686" r="9"/><text class="label" x="92" y="748">四柱足</text><text class="note" x="92" y="777">上饰兽面纹，下饰弦纹</text>
+</svg>

@@ -15,6 +15,7 @@ export class PartViewer {
     this._dragging = false;
     this._lastX = 0;
     this._lastY = 0;
+    this._requestId = 0;
 
     const w = container.clientWidth || 320;
     const h = container.clientHeight || 260;
@@ -70,25 +71,28 @@ export class PartViewer {
 
   // 加载并展示部件（带缓存）
   async show(url) {
+    const requestId = ++this._requestId;
     this._clearModel();
     this._resize();
 
-    let model = sceneCache.get(url);
-    if (!model) {
+    let template = sceneCache.get(url);
+    if (!template) {
       const gltf = await new Promise((resolve, reject) => {
         loader.load(url, resolve, undefined, reject);
       });
-      model = gltf.scene;
+      template = gltf.scene;
       // 居中 + 归一化缩放
-      const box = new THREE.Box3().setFromObject(model);
+      const box = new THREE.Box3().setFromObject(template);
       const center = box.getCenter(new THREE.Vector3());
       const size = box.getSize(new THREE.Vector3());
       const maxDim = Math.max(size.x, size.y, size.z) || 1;
       const scale = 1.6 / maxDim;
-      model.position.set(-center.x * scale, -center.y * scale, -center.z * scale);
-      model.scale.setScalar(scale);
-      sceneCache.set(url, model);
+      template.position.set(-center.x * scale, -center.y * scale, -center.z * scale);
+      template.scale.setScalar(scale);
+      sceneCache.set(url, template);
     }
+    if (requestId !== this._requestId) return;
+    const model = template.clone(true);
 
     this.pivot.rotation.set(0, 0, 0);
     this.pivot.add(model);
@@ -108,6 +112,7 @@ export class PartViewer {
   }
 
   hide() {
+    this._requestId++;
     this.stop();
     this._clearModel();
   }

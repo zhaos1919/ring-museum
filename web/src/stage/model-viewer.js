@@ -55,6 +55,7 @@ export class ModelViewer {
     // 互动 GLB 状态
     this._jueRoot = null;
     this._hitTargets = [];       // Raycaster 可命中的节点列表
+    this._generatedHotspotRoot = null;
     this._manifest = null;       // jue_manifest.json
     this._cameraPresets = null;  // camera_presets.json
     this._modelScale = 1;        // 模型缩放因子
@@ -287,6 +288,7 @@ export class ModelViewer {
       this.model = null;
       this._jueRoot = null;
       this._hitTargets = [];
+      this._generatedHotspotRoot = null;
       this._activeHighlight = null;
       this._focusedView = null;
     }
@@ -582,12 +584,49 @@ export class ModelViewer {
   // 局部探索 API（新交互：不移动相机、不替换主模型）
   // ───────────────────────────────────────────────────
 
+  // 对没有内嵌 hit_* 节点的模型，根据策展配置生成透明球形命中代理。
+  configureHotspots(config) {
+    if (!this.model || !config?.hotspots) return;
+    if (this._generatedHotspotRoot) {
+      this.model.remove(this._generatedHotspotRoot);
+      this._generatedHotspotRoot.traverse((node) => node.geometry?.dispose());
+    }
+    this._generatedHotspotRoot = new THREE.Group();
+    this._generatedHotspotRoot.name = 'generated_hotspots';
+    for (const hotspot of config.hotspots) {
+      if (!hotspot.targets?.length) continue;
+      hotspot.targets.forEach((target, index) => {
+        const proxy = new THREE.Mesh(
+          new THREE.SphereGeometry(hotspot.radius || 0.8, 16, 12),
+          HIT_PROXY_MAT,
+        );
+        proxy.name = hotspot.hitNodes?.[index] || `hit_${hotspot.id}_${index}`;
+        proxy.position.fromArray(target.position);
+        proxy.userData.hotspotNormal = new THREE.Vector3().fromArray(target.normal).normalize();
+        proxy.userData.minViewDot = Math.cos(THREE.MathUtils.degToRad(hotspot.maxViewAngleDegrees || 65));
+        this._generatedHotspotRoot.add(proxy);
+        this._hitTargets.push(proxy);
+      });
+    }
+    this.model.add(this._generatedHotspotRoot);
+    this.pivot.updateMatrixWorld(true);
+  }
+
   // 仅对低面数 hit proxy 射线检测，返回命中的 hit 节点名（或 null）
   raycastHotspot(ndcPointer) {
     if (!this._jueRoot || !this._hitTargets.length) return null;
     this._raycaster.setFromCamera(ndcPointer, this.camera);
     const hits = this._raycaster.intersectObjects(this._hitTargets, false);
-    return hits.length > 0 ? hits[0].object.name : null;
+    for (const hit of hits) {
+      const normal = hit.object.userData.hotspotNormal;
+      if (normal) {
+        const worldNormal = normal.clone().transformDirection(hit.object.matrixWorld);
+        const towardCamera = this.camera.position.clone().sub(hit.point).normalize();
+        if (worldNormal.dot(towardCamera) < hit.object.userData.minViewDot) continue;
+      }
+      return hit.object.name;
+    }
+    return null;
   }
 
   // 探索高亮：hover 轻描边 / active 正式高亮（淡入过渡）

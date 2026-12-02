@@ -152,6 +152,9 @@ export class Stage {
     if (p.type === 'summon') {
       return `<div class="ph-title">文物召唤 · 结构记忆</div><p class="ph-text">${p.prompt}</p>`;
     }
+    if (p.type === 'explore') {
+      return `<div class="ph-title">器形探索 · 观察发现</div><p class="ph-text">${p.prompt}</p>`;
+    }
     return '';
   }
 

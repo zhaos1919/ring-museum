@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900">
+  <defs><linearGradient id="bg" x2="1" y2="1"><stop stop-color="#12100e"/><stop offset="1" stop-color="#29211a"/></linearGradient><linearGradient id="bronze" x2="1" y2="1"><stop stop-color="#b88a4b"/><stop offset=".55" stop-color="#675038"/><stop offset="1" stop-color="#2e765f"/></linearGradient></defs>
+  <rect width="1600" height="900" fill="url(#bg)"/><circle cx="1325" cy="140" r="220" fill="#e4432f" opacity=".12"/><circle cx="1430" cy="740" r="280" fill="#19a39a" opacity=".1"/>
+  <text x="110" y="115" fill="#d6ae67" font-size="28" font-family="PingFang SC,Microsoft YaHei,sans-serif" letter-spacing="5">铭文解密 01</text>
+  <text x="110" y="190" fill="#fff" font-size="58" font-weight="700" font-family="STSong,Songti SC,serif">三个字藏在哪里</text>
+  <text x="110" y="245" fill="#c9c1b8" font-size="25" font-family="PingFang SC,Microsoft YaHei,sans-serif">铭文铸在鼎腹内壁，是确认器物身份的重要线索</text>
+  <g transform="translate(170 315)" fill="none" stroke="url(#bronze)" stroke-width="18" stroke-linejoin="round">
+    <path d="M190 70h500l-28 78H220z"/><path d="M240 148h400v300H240z"/><path d="M275 448v180M390 448v180M490 448v180M605 448v180"/><path d="M290 70V0h70v70M520 70V0h70v70"/>
+    <path d="M275 215h330M275 370h330" stroke-width="7" opacity=".55"/>
+  </g>
+  <g transform="translate(500 410)"><rect x="0" y="0" width="190" height="120" rx="16" fill="#e4432f" opacity=".92"/><text x="95" y="53" text-anchor="middle" fill="#fff" font-size="25" font-family="PingFang SC,Microsoft YaHei,sans-serif">铭文位置</text><text x="95" y="90" text-anchor="middle" fill="#fff" font-size="30" font-weight="700" font-family="STSong,Songti SC,serif">鼎腹内壁</text><path d="M0 62-100 45" stroke="#e4432f" stroke-width="7" fill="none"/></g>
+  <g transform="translate(990 330)"><text fill="#d6ae67" font-size="112" font-family="STSong,Songti SC,serif">后 母 戊</text><text y="150" fill="#fff" font-size="30" font-family="PingFang SC,Microsoft YaHei,sans-serif">今天常见的释文写法</text><line y1="190" x2="430" y2="190" stroke="#706353"/><text y="250" fill="#c9c1b8" font-size="23" font-family="PingFang SC,Microsoft YaHei,sans-serif">当前三维模型未复原内部铭文</text><text y="292" fill="#c9c1b8" font-size="23" font-family="PingFang SC,Microsoft YaHei,sans-serif">下一屏将以现代释文帮助观察</text></g>
+  <rect x="110" y="810" width="1380" height="1" fill="#6c5a45"/><text x="110" y="850" fill="#948a80" font-size="18" font-family="PingFang SC,Microsoft YaHei,sans-serif">原创位置示意图 · 非原器拓片 · 非三维模型内部截图</text>
+</svg>

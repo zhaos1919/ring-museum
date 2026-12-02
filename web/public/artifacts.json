@@ -89,12 +89,12 @@
       "accent": "#e7402e",
       "figure": "ding",
       "image": null,
-      "model": null,
-      "desc": "世界上最大最重的青铜礼器，重达 832.84 公斤，为商王祭祀母亲「戊」所铸。",
-      "tags": ["青铜之王", "祭祀礼器", "832 公斤"],
+      "model": "/models/houmuwu-ding-web.glb",
+      "desc": "后母戊鼎高 133 厘米、重 832.84 千克，是目前已知中国古代最重的青铜器，体现了商代晚期大型青铜礼器的铸造能力。",
+      "tags": ["商代方鼎", "青铜礼器", "832.84 千克", "3D 互动"],
       "play": {
-        "type": "summon",
-        "prompt": "听指令召唤指定部件，3 秒内比出「抓取」手势完成拼装",
+        "type": "explore",
+        "prompt": "旋转观察重器全貌，寻找鼎耳、兽面纹、云雷纹、扉棱与鼎足",
         "parts": [
           { "id": "ears", "name": "鼎耳", "gesture": "抓取", "gestureId": "grab" },
           { "id": "body", "name": "鼎身", "gesture": "抓取", "gestureId": "grab" },

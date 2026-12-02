@@ -1,0 +1,16 @@
+{
+  "id": "houmuwu-inscription-2d",
+  "notice": "原创教学示意，不是拓片、原器扫描或三维模型内部截图。",
+  "slides": [
+    { "id": "location", "src": "/assets/houmuwu/inscription/01-location.svg", "raster": "/assets/houmuwu/inscription/01-location.png", "title": "三个字藏在哪里" },
+    { "id": "characters", "src": "/assets/houmuwu/inscription/02-three-characters.svg", "raster": "/assets/houmuwu/inscription/02-three-characters.png", "title": "先看释文" },
+    { "id": "comparison", "src": "/assets/houmuwu/inscription/03-name-comparison.svg", "raster": "/assets/houmuwu/inscription/03-name-comparison.png", "title": "同一字形为什么有不同名称" },
+    { "id": "evidence", "src": "/assets/houmuwu/inscription/04-evidence.svg", "raster": "/assets/houmuwu/inscription/04-evidence.png", "title": "先看证据再形成判断" }
+  ],
+  "sources": [
+    "https://www.chnmuseum.cn/zp/zpml/kgfjp/202008/t20200824_247255.shtml",
+    "https://m.chnmuseum.cn/Portals/0/web/zt/100n/guobao_content-4.html",
+    "https://www.chnmuseum.cn/zl/zlhg/201812/t20181220_32319.shtml",
+    "https://www.counsellor.gov.cn/2016-12/08/c_1210736484.htm"
+  ]
+}

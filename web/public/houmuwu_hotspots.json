@@ -1,0 +1,89 @@
+{
+  "artifactId": "houmuwu-ding",
+  "model": "/models/houmuwu-ding-web.glb",
+  "coordinateSpace": "original-model",
+  "modelBounds": {
+    "min": [-6.6921, -0.0678, -4.6803],
+    "max": [6.6912, 16.1350, 4.6807]
+  },
+  "hotspots": [
+    {
+      "id": "ears",
+      "name": "鼎耳",
+      "material": "ding_erduo",
+      "radius": 0.90,
+      "maxViewAngleDegrees": 55,
+      "targets": [
+        { "position": [-5.9724, 14.7054, 1.6716], "normal": [0.0642, -0.1875, 0.9802] },
+        { "position": [5.9724, 14.7054, 1.6716], "normal": [-0.0642, -0.1875, 0.9802] },
+        { "position": [-5.9723, 14.7052, -1.6725], "normal": [-0.1455, -0.2832, -0.9480] },
+        { "position": [5.9723, 14.7053, -1.6722], "normal": [0.0527, -0.0261, -0.9983] }
+      ]
+    },
+    {
+      "id": "double_tiger",
+      "name": "双虎食人首纹",
+      "material": "ding_erduo",
+      "radius": 1.05,
+      "maxViewAngleDegrees": 55,
+      "targets": [
+        { "position": [6.6251, 14.4147, -0.8862], "normal": [0.9803, -0.0197, 0.1965] },
+        { "position": [6.6214, 14.4156, 1.2892], "normal": [0.9812, 0.0133, 0.1926] },
+        { "position": [-6.6241, 14.4149, 0.8862], "normal": [-0.9962, -0.0283, -0.0827] },
+        { "position": [-6.6254, 14.4146, -1.2890], "normal": [-0.9507, -0.1128, -0.2889] }
+      ]
+    },
+    {
+      "id": "taotie",
+      "name": "鼎身饕餮纹",
+      "material": "ding_shen",
+      "radius": 1.00,
+      "maxViewAngleDegrees": 65,
+      "targets": [
+        { "position": [-1.3406, 10.6827, 3.9146], "normal": [0.1790, 0.1518, 0.9721] },
+        { "position": [1.3406, 10.6827, 3.9146], "normal": [-0.1790, 0.1518, 0.9721] },
+        { "position": [-1.3407, 10.6828, -3.9127], "normal": [0.0612, 0.2483, -0.9667] },
+        { "position": [1.3407, 10.6828, -3.9123], "normal": [0.0572, 0.0804, -0.9951] }
+      ]
+    },
+    {
+      "id": "yunlei",
+      "name": "云雷纹",
+      "material": "ding_shen",
+      "radius": 0.62,
+      "maxViewAngleDegrees": 55,
+      "targets": [
+        { "position": [-3.1219, 10.6784, 3.9693], "normal": [0.1452, -0.2244, 0.9636] },
+        { "position": [3.1219, 10.6784, 3.9693], "normal": [-0.1452, -0.2244, 0.9636] },
+        { "position": [-3.1221, 10.6785, -3.9678], "normal": [-0.0029, 0.0907, -0.9959] },
+        { "position": [3.1222, 10.6786, -3.9669], "normal": [-0.0921, 0.0050, -0.9957] }
+      ]
+    },
+    {
+      "id": "flanges",
+      "name": "扉棱",
+      "material": "ding_shen",
+      "radius": 0.58,
+      "maxViewAngleDegrees": 60,
+      "targets": [
+        { "position": [0.0000, 10.4511, 4.6581], "normal": [0.0061, -0.0221, 0.9997] },
+        { "position": [0.0000, 10.4513, -4.6553], "normal": [-0.0038, -0.0321, -0.9995] },
+        { "position": [6.4838, 10.3208, 0.0000], "normal": [0.9991, -0.0414, 0.0099] },
+        { "position": [-6.4862, 10.3206, 0.0000], "normal": [-0.9993, -0.0362, 0.0058] }
+      ]
+    },
+    {
+      "id": "legs",
+      "name": "鼎足",
+      "material": "ding_zu",
+      "radius": 1.20,
+      "maxViewAngleDegrees": 65,
+      "targets": [
+        { "position": [-4.5253, 3.9232, 3.6571], "normal": [0.0732, 0.6199, 0.7813] },
+        { "position": [4.5290, 3.9194, 3.6336], "normal": [-0.0183, 0.5353, 0.8445] },
+        { "position": [-4.5289, 3.9195, -3.6344], "normal": [0.0765, 0.2497, -0.9653] },
+        { "position": [4.5255, 3.9230, -3.6558], "normal": [-0.1152, -0.3050, -0.9454] }
+      ]
+    }
+  ]
+}

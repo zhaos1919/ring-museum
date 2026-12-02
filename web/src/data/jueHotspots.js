@@ -4,10 +4,11 @@
 // knowledge / observationPrompt / story 字段可单独维护。
 
 export const JUE_HOTSPOTS = {
-  artifactId: 'western_zhou_fengniao_jue',
+  artifactId: 'bronze-wine-cup',
   title: '西周垂冠凤鸟纹爵',
   model: '/models/jue_interactive_web.glb',
   referenceImage: '/assets/jue/jue-structure-reference.png',
+  completionCount: 6,
 
   hotspots: [
     {

@@ -105,14 +105,20 @@ export class InteractiMuseStory {
     }));
   }
 
-  setViewer(viewer) {
+  setViewer(viewer, config) {
     this.viewer = viewer;
+    this.config = config;
+    const depth = this.doc.querySelector('#museDepth');
+    if (depth) depth.hidden = true;
+    const overall = this.doc.querySelector('#museOverall');
+    if (overall) overall.hidden = true;
     if (this.el.start) this.el.start.hidden = !viewer;
   }
 
   clearViewer() {
     if (this.active) this.stop();
     this.viewer = null;
+    this.config = null;
     if (this.el.start) this.el.start.hidden = true;
   }
 
@@ -150,6 +156,7 @@ export class InteractiMuseStory {
   }
 
   stop() {
+    if (!this.active) return;
     this.active = false;
     this.doc.body.classList.remove('muse-active');
     this.el.panel.hidden = true;
@@ -159,7 +166,7 @@ export class InteractiMuseStory {
     clearTimeout(this._tripodFinishTimer);
     this._tripodFinishTimer = null;
     this._clearRhythmTimers();
-    if (this.viewer) this.explore.activate(this.viewer);
+    if (this.viewer && this.config) this.explore.activate(this.viewer, this.config);
   }
 
   go(index) {
@@ -176,6 +183,10 @@ export class InteractiMuseStory {
     this.viewer?.setPourTilt?.(0);
     if (index === 1) this.viewer?.preparePourView?.();
     this._render();
+  }
+
+  allowsModelMotion() {
+    return this.active && this.chapter === 0;
   }
 
   _previous() {

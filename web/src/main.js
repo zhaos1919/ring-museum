@@ -6,9 +6,10 @@ import { startCameraSource } from './input/camera-source.js';
 import { EventBus, GestureEvent } from './input/event-bus.js';
 import { GC } from './input/gesture-config.js';
 import { Explore } from './explore/explore.js';
-import { JUE_HOTSPOTS } from './data/jueHotspots.js';
+import { loadArtifactExploration } from './data/artifactExplorations.js';
 import { bgm, mountMusicToggle } from './audio/background-music.js';
 import { InteractiMuseStory } from './story/interactimuse.js';
+import { HoumuwuStory } from './story/houmuwu-story.js';
 import { initRingAudioBridge, mountRingStatusIndicator } from './input/ring-audio-bridge.js';
 
 async function boot() {
@@ -19,6 +20,7 @@ async function boot() {
 
   const stage = new Stage(document, data.artifacts, data.meta);
   stage.mount();
+  window.__interactiMuseBooted = true;
   // 尽早暴露展台，摄像头权限等待期间也可进行模型诊断与降级交互。
   if (import.meta.env.DEV) window.stage = stage;
 
@@ -49,22 +51,31 @@ async function boot() {
   });
 
   // ═══════════════════════════════════════════════════════
-  // 局部探索（仅爵文物启用，完整模型始终在中央）
+  // 局部探索（由文物配置启用，完整模型始终在中央）
   // ═══════════════════════════════════════════════════════
   const explore = new Explore(document);
   const muse = new InteractiMuseStory(document, { stage, explore });
-  stage.onViewerReady = (viewer, artifact) => {
-    if (artifact.model === JUE_HOTSPOTS.model) {
-      explore.activate(viewer);
-      muse.setViewer(viewer);
-    } else {
+  const houmuwuStory = new HoumuwuStory(document, { explore });
+  const activeStory = () => muse.active ? muse : (houmuwuStory.active ? houmuwuStory : null);
+  stage.onViewerReady = async (viewer, artifact) => {
+    muse.clearViewer();
+    houmuwuStory.clearViewer();
+    const config = await loadArtifactExploration(artifact).catch((error) => {
+      console.warn('[观·藏] 热点配置加载失败：', error);
+      return null;
+    });
+    if (!config || stage.viewer !== viewer) {
       explore.deactivate();
-      muse.clearViewer();
+      return;
     }
+    explore.activate(viewer, config);
+    if (artifact.id === 'bronze-wine-cup') muse.setViewer(viewer, config);
+    if (artifact.id === 'houmuwu-ding') houmuwuStory.setViewer(viewer, config);
   };
   stage.onViewerHidden = () => {
     explore.deactivate();
     muse.clearViewer();
+    houmuwuStory.clearViewer();
   };
   if (import.meta.env.DEV) window.__explore = explore; // 仅开发环境调试钩子
 
@@ -82,7 +93,8 @@ async function boot() {
   // ─── 手势 HAND_MOVE（仅 open_palm 发出）→ 模型旋转 ───
   EventBus.on(GestureEvent.HAND_MOVE, (e) => {
     if (!stage.viewer) return;
-    if (muse.active && muse.chapter !== 0) return;
+    const story = activeStory();
+    if (story && !story.allowsModelMotion?.()) return;
     const { dx, dy } = e.payload;
     stage.viewer.rotateBy(
       dx * GC.yawSensitivity,
@@ -93,7 +105,8 @@ async function boot() {
   // ─── 双手旋转 → 模型旋转 ───
   EventBus.on(GestureEvent.TWO_HAND_ROTATE, (e) => {
     if (!stage.viewer) return;
-    if (muse.active && muse.chapter !== 0) return;
+    const story = activeStory();
+    if (story && !story.allowsModelMotion?.()) return;
     stage.viewer.rotateBy(e.payload.delta, 0);
   });
 
@@ -118,7 +131,7 @@ async function boot() {
   // 比耶手势 → 也触发回正
   EventBus.on(GestureEvent.GAME_GESTURE, (e) => {
     if (!stage.viewer) return;
-    if (muse.active) return;
+    if (activeStory()) return;
     if (e.payload.gestureId === 'two_fingers') {
       stage.viewer.resetView();
     }
@@ -183,7 +196,7 @@ async function boot() {
       const rect = getCanvasRect();
       if (rect) {
         const ndc = screenToNDC(e.clientX, e.clientY, rect);
-        if (!muse.handlePick(ndc)) {
+        if (!(muse.active && muse.handlePick(ndc))) {
           explore.pointerConfirm(ndc.x, ndc.y); // 点击命中热点 → 直接打开详情
         }
       }
